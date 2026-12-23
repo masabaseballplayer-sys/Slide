@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>PDFスライド発表</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="スライド発表">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#111,#f4f4f4);--sub:light-dark(#555,#b5b5b5);--line:light-dark(#d9d9d9,#3a3a3a);--red:#e0002a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #ff6b85;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{padding-top:env(safe-area-inset-top,0px)}
+.hall{background:#0b0b0b;color:#fff;padding:20px max(16px,4vw,env(safe-area-inset-right,0px)) 24px max(16px,4vw,env(safe-area-inset-left,0px))}
+.hall>*{max-width:1160px;margin-inline:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
+h1{font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.2;margin:0;flex:1 1 200px;overflow-wrap:anywhere}
+#info{display:block;font-size:14px;font-weight:500;color:#bdbdbd;margin-top:4px}
+.btn{border-radius:6px;padding:8px 20px;font-weight:700;border:2px solid #fff}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+#preview{display:block;position:relative;width:100%;height:min(56vh,60vw);padding:0}
+#preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#msg{margin-top:12px;padding:10px 14px;background:#fff;color:#a3001f;font-weight:700;border-radius:6px}
+</style>
+<main id="home">
+<section class="hall">
+ <div class="top">
+  <h1><span id="name">練習用スライド</span><span id="info">PDFを開く前に、操作を試せます</span></h1>
+  <button class="btn" id="open">PDFを開く</button>
+  <button class="btn go" id="start">発表を始める</button>
+  <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+ </div>
+ <button id="preview" aria-label="このスライドから発表を始める"></button>
+ <div id="msg" role="alert" hidden></div>
+</section>
+<style>
+.list{padding:22px max(16px,4vw,env(safe-area-inset-right,0px)) 8px max(16px,4vw,env(safe-area-inset-left,0px))}
+.list>*,.help>*{max-width:1160px;margin-inline:auto}
+h2{font-size:19px;font-weight:900;line-height:1.3;margin:0 0 12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+#grid button{padding:0;text-align:left;font-size:14px;line-height:1.8}
+#grid span{display:block;aspect-ratio:var(--r,1.78);background:var(--line);outline:1px solid var(--line)}
+#grid canvas{width:100%;height:100%;display:block}
+#grid [aria-current]{color:light-dark(#c00024,#ff7a90);font-weight:900}
+#grid [aria-current] span{outline:3px solid var(--red)}
+.help{padding:28px max(16px,4vw,env(safe-area-inset-right,0px)) 48px max(16px,4vw,env(safe-area-inset-left,0px))}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px 48px}
+dl{margin:0}dl div{display:grid;grid-template-columns:9.5em 1fr;gap:12px;border-top:1px solid var(--line);padding:8px 0}
+dt{font-weight:700}dd{margin:0;color:var(--sub)}
+ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
+#forget{border:1px solid var(--line);border-radius:6px;padding:6px 16px;margin-top:8px}
+</style>
+<section class="list"><h2>スライド一覧</h2><div id="grid"></div></section>
+<section class="help"><div class="cols">
+ <div><h2>発表中の操作</h2><dl>
+  <div><dt>次へ</dt><dd>画面の右側をタップ</dd></div>
+  <div><dt>前へ</dt><dd>画面の左3分の1をタップ</dd></div>
+  <div><dt>ポインタ</dt><dd>長押しして、そのまま動かす</dd></div>
+  <div><dt>書き込み</dt><dd>Apple Pencilでそのまま書く。指で書くときはメニューの「ペン」</dd></div>
+  <div><dt>メニュー</dt><dd>画面の上端をタップ</dd></div>
+  <div><dt>リモコン・キー</dt><dd>矢印、PageUp / PageDown、スペース、Enter。Bで黒画面</dd></div>
+ </dl></div>
+ <div><h2>発表前の準備</h2><ul>
+  <li>通知は、iPadの「集中モード」をオンにして止めます。</li>
+  <li id="offline">オフラインの準備をしています…</li>
+  <li>会場でケーブルをつなぎ、リモコンで前後に動くか確かめます。</li>
+ </ul>
+ <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、最後のPDFをこのブラウザに保存します。書き込みは保存されません。</p>
+ <button id="forget" hidden>保存したPDFを消す</button></div>
+</div></section>
+</main>
+
+<style>
+#show{position:fixed;inset:0;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;outline:none;z-index:5}
+#slide,#ink{position:absolute;inset:0}
+#slide canvas{position:absolute;inset:0;margin:auto;background:#fff}
+#ink{pointer-events:none;width:100%;height:100%}
+#dot{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#ff1238;box-shadow:0 0 0 3px #fff9,0 0 14px 6px #ff123888;pointer-events:none}
+#black{position:absolute;inset:0;background:#000;pointer-events:none}
+#bar{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;background:#1b1b1bf2;color:#fff;padding:max(6px,env(safe-area-inset-top,0px)) 8px 6px;touch-action:manipulation}
+#bar button{padding:4px 13px;border-radius:6px;font-weight:700;white-space:nowrap}
+#bar [aria-pressed=true]{background:#fff;color:#111}
+#bar button:disabled{opacity:.4}
+#num{padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<div id="show" tabindex="-1" aria-label="発表画面" hidden>
+ <div id="slide"></div><canvas id="ink"></canvas><div id="dot" hidden></div><div id="black" hidden></div>
+ <div id="bar" hidden>
+  <button id="prev">前へ</button><span id="num"></span><button id="next">次へ</button>
+  <button id="pen" aria-pressed="false">ペン</button><button id="undo">一つ戻す</button><button id="clear">全部消す</button>
+  <button id="dark" aria-pressed="false">黒画面</button><button id="end">終了</button><button id="hide">閉じる</button>
+ </div>
+</div>
+
+<script src="pdf.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),home=$('home'),show=$('show'),slide=$('slide'),ink=$('ink'),dot=$('dot'),bar=$('bar');
+const standalone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+let deck,cur=0,on=false,full=new Map(),thumbs=new Map(),job=null,inks={},pen=false,lock=null,loadId=0;
+
+/* ---------- 練習用スライド ---------- */
+const demo=[['タップで、すぐ次へ','画面の右側をタップしてください'],['動きなしで切り替わります','左側をタップすると前に戻ります'],['長押しでポインタ','指を置いたまま動かすと赤い点が出ます'],['上端をタップでメニュー','ペン、黒画面、終了はここから'],['準備ができたら、PDFを開く','メニューの「終了」で戻れます']];
+const demoDeck={name:'練習用スライド',n:demo.length,demo:true,size:async()=>[1600,900],
+ render(i,c){const g=c.getContext('2d'),k=c.width/1600;g.setTransform(k,0,0,k,0,0);const dk=i%2;
+  g.fillStyle=dk?'#e0002a':'#fff';g.fillRect(0,0,1600,900);g.fillStyle=dk?'#fff':'#111';
+  g.font='900 96px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';g.fillText(demo[i][0],110,440,1380);
+  g.font='500 48px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';g.fillText(demo[i][1],114,540,1380);
+  g.fillStyle=dk?'#fff':'#e0002a';for(let j=0;j<=i;j++)g.fillRect(114+j*76,720,56,14);
+  return{promise:Promise.resolve(),cancel(){}}}};
+
+/* ---------- PDF ---------- */
+const PJ=window.pdfjsLib;let extra;
+const getExtra=()=>extra??=fetch('fonts.json').then(r=>{if(!r.ok)throw Error('fonts');return r.json()}).catch(e=>{extra=null;throw e});
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+class Cmaps{async fetch({name}){const d=(await getExtra()).cmaps[name];if(!d)throw Error('cmap '+name);return{cMapData:bytes(d),compressionType:1}}}
+class Fonts{async fetch({filename}){const d=(await getExtra()).fonts[filename];if(!d)throw Error('font '+filename);return bytes(d)}}
+let worker=null;
+if(PJ){PJ.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.js',location.href).href;
+ try{worker=new PJ.PDFWorker();worker.promise.catch(()=>{worker=null})}catch{}   // 通信があるうちに先読み
+ getExtra().catch(()=>{})}
+async function pdfDeck(buf,name){
+ if(!PJ)throw Error('lib');
+ const pdf=await PJ.getDocument({data:new Uint8Array(buf),worker:worker||undefined,isEvalSupported:false,useWorkerFetch:false,CMapReaderFactory:Cmaps,StandardFontDataFactory:Fonts,cMapUrl:'x/',cMapPacked:true,standardFontDataUrl:'x/'}).promise;
+ return{name,n:pdf.numPages,close(){pdf.loadingTask.destroy()},
+  async size(i){const v=(await pdf.getPage(i+1)).getViewport({scale:1});return[v.width,v.height]},
+  render(i,c){let t,dead=false;return{cancel(){dead=true;t?.cancel()},promise:(async()=>{
+   const p=await pdf.getPage(i+1);if(dead)throw Error('cancel');
+   const v=p.getViewport({scale:1});t=p.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:p.getViewport({scale:c.width/v.width})});await t.promise})()}}};
+}
+
+/* ---------- 描画の順番待ち：今のページ → 前後 → 一覧 ---------- */
+const box=()=>{const w=innerWidth,h=innerHeight;return[Math.max(w,1),Math.max(h,1)]};
+const drop=c=>{c.width=c.height=0};
+const around=()=>[0,1,-1,2,3].map(d=>cur+d).filter(i=>i>=0&&i<deck.n);
+function wanted(){
+ if(!full.has(cur))return['f',cur];
+ for(const i of around())if(!full.has(i))return['f',i];
+ for(let i=0;i<deck.n;i++){const j=(cur+i)%deck.n;if(!thumbs.has(j))return['t',j]}
+}
+async function pump(){
+ if(job){const w=wanted();if(w&&w[0]=='f'&&w[1]===cur&&!(job.k=='f'&&job.i===cur))job.cancel();return}
+ const w=wanted();if(!w)return;
+ const[k,i]=w,d=deck,me=job={k,i,cancel(){this.dead=true;this.r?.cancel()}};
+ const c=document.createElement('canvas');let ok=false;
+ try{
+  const[pw,ph]=await d.size(i),r=pw/ph;
+  if(me.dead)throw 0;
+  if(k=='f'){const[W,H]=box(),cw=Math.min(W,H*r),px=Math.min(cw*(devicePixelRatio||1),2800,2800*r);c.width=Math.max(1,Math.round(px));c.height=Math.max(1,Math.round(px/r))}
+  else{c.width=r>1?320:Math.round(320*r);c.height=Math.round(c.width/r)}
+  c.r=r;me.r=d.render(i,c);await me.r.promise;ok=!me.dead&&d===deck;
+ }catch(e){if(!me.dead&&d===deck){c.width=c.width||320;c.height=c.height||180;c.r=c.r||16/9;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#a3001f';g.font=`700 ${c.width/22}px sans-serif`;g.fillText('このページを表示できませんでした',c.width*.08,c.height/2);ok=true}}
+ job=null;
+ if(ok){
+  if(k=='f'){full.set(i,c);const keep=around();for(const[j,o]of full)if(!keep.includes(j)){full.delete(j);if(!o.isConnected)drop(o)}if(i===cur)paint()}
+  else{thumbs.set(i,c);const s=$('grid').children[i]?.firstChild;if(s){s.style.setProperty('--r',c.r);s.replaceChildren(c)}if(i===cur&&!full.has(i))paint()}
+ }else drop(c);
+ pump();
+}
+function fit(c,W,H){const w=Math.min(W,H*c.r);c.style.width=w+'px';c.style.height=w/c.r+'px'}
+let shown=null;
+function paint(){
+ let c=full.get(cur);
+ if(!c&&thumbs.has(cur)){const t=thumbs.get(cur);c=document.createElement('canvas');c.width=t.width;c.height=t.height;c.r=t.r;c.getContext('2d').drawImage(t,0,0)}
+ if(c){const old=shown;
+  if(on){fit(c,...box());slide.replaceChildren(c)}
+  else{c.style.width=c.style.height='';$('preview').replaceChildren(c)}
+  shown=c;if(old&&old!==c&&![...full.values()].includes(old))drop(old)}
+ $('num').textContent=`${cur+1} / ${deck.n}`;
+ drawInk();
+}
+function mark(){[...$('grid').children].forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+function go(i){
+ i=Math.max(0,Math.min(deck.n-1,i));
+ if(!$('black').hidden)black(false);
+ if(i===cur)return;
+ stroke=null;cur=i;paint();pump();if(!on)mark();save();
+}
+function setDeck(d,at=0){
+ job?.cancel();deck?.close?.();for(const c of[...full.values(),...thumbs.values()])drop(c);
+ full.clear();thumbs.clear();inks={};shown=null;slide.replaceChildren();$('preview').replaceChildren();
+ deck=d;cur=Math.min(at,d.n-1);
+ $('name').textContent=d.name;$('info').textContent=d.demo?'PDFを開く前に、操作を試せます':`全${d.n}枚`;
+ $('grid').replaceChildren(...Array.from({length:d.n},(_,i)=>{const b=document.createElement('button');b.append(document.createElement('span'),`${i+1}`);b.setAttribute('aria-label',`${i+1}枚目を選ぶ`);b.onclick=()=>{go(i);scrollTo(0,0)};return b}));
+ mark();paint();pump();
+}
+
+/* ---------- 保存（この端末のブラウザ内だけ） ---------- */
+const store=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('pdf-slides',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const db=o.result,t=db.transaction('s',mode),r=f(t.objectStore('s'));t.oncomplete=()=>{db.close();ok(r?.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
+const save=()=>{if(!deck.demo)try{localStorage.setItem('pdf-slides-page',cur)}catch{}};
+function msg(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+async function openFile(f){
+ if(!f)return;const id=++loadId;msg('');$('info').textContent='読み込み中…';
+ try{
+  const buf=await f.arrayBuffer(),copy=buf.slice(0),d=await pdfDeck(buf,f.name.replace(/\.pdf$/i,''));
+  if(id!==loadId)return d.close();
+  setDeck(d);save();
+  try{await store('readwrite',s=>s.put({name:d.name,data:copy},'last'));$('forget').hidden=false}catch{msg('発表はできますが、この端末にPDFを保存できませんでした。ページを閉じたら開き直してください。')}
+ }catch(e){if(id!==loadId)return;$('info').textContent=deck.demo?'PDFを開く前に、操作を試せます':`全${deck.n}枚`;
+  msg(e?.name=='PasswordException'?'パスワード付きのPDFは開けません。パスワードを外して保存し直してください。':e?.message=='lib'?'読み込みに失敗しました。通信を確認して、ページを開き直してください。':'このファイルを開けませんでした。PDFか確認してください。')}
+}
+$('open').onclick=()=>$('file').click();
+$('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();if(!on)openFile(e.dataTransfer.files[0])});
+$('forget').onclick=async()=>{try{await store('readwrite',s=>s.delete('last'));localStorage.removeItem('pdf-slides-page');$('forget').hidden=true;loadId++;setDeck(demoDeck)}catch{msg('消せませんでした。もう一度お試しください。')}};
+
+/* ---------- 発表の開始と終了 ---------- */
+async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+function refit(){for(const[j,c]of full)if(c!==shown)drop(c);full.clear();job?.cancel();paint();pump()}
+function start(){
+ on=true;show.hidden=false;home.inert=true;menu(false);setPen(false);black(false);
+ if(!standalone)try{const r=show.requestFullscreen?show.requestFullscreen():show.webkitRequestFullscreen?.();r?.catch?.(()=>{})}catch{}
+ paint();pump();show.focus({preventScroll:true});wake();
+}
+function end(){
+ if(!on)return;on=false;stroke=null;clearTimeout(hold);dot.hidden=true;show.hidden=true;home.inert=false;
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch{}
+ lock?.release?.().catch(()=>{});lock=null;paint();mark();$('start').focus({preventScroll:true});
+}
+$('start').onclick=$('preview').onclick=start;$('end').onclick=end;
+let wasFs=false;const fs=()=>{const f=!!(document.fullscreenElement||document.webkitFullscreenElement);if(wasFs&&!f&&on)end();wasFs=f};
+document.addEventListener('fullscreenchange',fs);document.addEventListener('webkitfullscreenchange',fs);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)wake()});
+let rt,lastBox=box().join();addEventListener('resize',()=>{if(on)paint();clearTimeout(rt);rt=setTimeout(()=>{const b=box().join();if(b!==lastBox){lastBox=b;refit()}},200)});
+
+/* ---------- メニュー ---------- */
+function menu(v){bar.hidden=!v}
+function setPen(v){pen=v;$('pen').setAttribute('aria-pressed',v)}
+function black(v){$('black').hidden=!v;$('dark').setAttribute('aria-pressed',v)}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('hide').onclick=()=>{setPen(false);menu(false)};
+$('pen').onclick=()=>setPen(!pen);$('dark').onclick=()=>black($('black').hidden);
+$('undo').onclick=()=>{inks[cur]?.pop();drawInk()};$('clear').onclick=()=>{delete inks[cur];drawInk()};
+bar.addEventListener('click',()=>show.focus({preventScroll:true}));
+
+/* ---------- 書き込み ---------- */
+let stroke=null;
+function rect(){const c=slide.firstChild;if(!c)return null;const r=c.getBoundingClientRect();return r.width?r:null}
+function drawInk(){
+ const has=!!inks[cur]?.length;$('undo').disabled=$('clear').disabled=!has;
+ if(!on||!has){if(ink.width>1)ink.width=ink.height=1;return}
+ const[W,H]=box(),d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(H*d);
+ if(ink.width!==w||ink.height!==h){ink.width=w;ink.height=h}
+ const g=ink.getContext('2d'),r=rect();g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);if(!r)return;
+ g.strokeStyle='#e0002a';g.lineCap=g.lineJoin='round';g.lineWidth=Math.max(2,r.width/320);
+ for(const s of inks[cur]){g.beginPath();s.forEach(([x,y],i)=>{x=r.left+x*r.width;y=r.top+y*r.height;i?g.lineTo(x,y):(g.moveTo(x,y),g.lineTo(x+.01,y))});g.stroke()}
+}
+let raf=0;const soon=()=>{raf||=requestAnimationFrame(()=>{raf=0;drawInk()})};
+const add=e=>{const r=rect();if(r)for(const p of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])stroke.push([(p.clientX-r.left)/r.width,(p.clientY-r.top)/r.height])};
+
+/* ---------- タップ・長押し・スワイプ ---------- */
+let down=null,hold;
+const aim=e=>{dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`};
+show.addEventListener('pointerdown',e=>{
+ if(bar.contains(e.target)||down||e.button>0)return;
+ try{show.setPointerCapture(e.pointerId)}catch{}
+ down={id:e.pointerId,x:e.clientX,y:e.clientY,mode:'tap'};
+ const top=e.clientY<Math.max(50,innerHeight*.08);
+ if((pen||e.pointerType=='pen')&&$('black').hidden&&!top){down.mode='ink';stroke=[];(inks[cur]??=[]).push(stroke);add(e);soon();return}
+ aim(e);hold=setTimeout(()=>{if(down?.mode=='tap'){down.mode='laser';dot.hidden=false}},280);
+});
+show.addEventListener('pointermove',e=>{
+ if(!down||e.pointerId!==down.id)return;
+ if(down.mode=='ink'){if(stroke){add(e);soon()}}
+ else if(down.mode=='laser')aim(e);
+ else if(down.mode=='tap'){aim(e);const dx=e.clientX-down.x;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.clientY-down.y)){clearTimeout(hold);down.mode='done';go(cur+(dx<0?1:-1))}}
+});
+function up(e){
+ if(!down||e.pointerId!==down.id)return;clearTimeout(hold);const d=down;down=null;stroke=null;dot.hidden=true;
+ if(e.type=='pointercancel'||d.mode!='tap'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>30)return;
+ if(d.y<Math.max(50,innerHeight*.08))return menu(bar.hidden);
+ if(!$('black').hidden)return black(false);
+ if(!bar.hidden&&!pen)menu(false);
+ go(cur+(d.x<innerWidth/3?-1:1));
+}
+show.addEventListener('pointerup',up);show.addEventListener('pointercancel',up);
+for(const t of['contextmenu','selectstart','gesturestart'])show.addEventListener(t,e=>e.preventDefault());
+show.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+/* ---------- リモコン・キーボード ---------- */
+addEventListener('keydown',e=>{
+ if(!on||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if((k==' '||k=='Enter')&&bar.contains(document.activeElement))return;
+ const a={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,Enter:1,n:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1,Backspace:-1,p:-1}[k];
+ if(a){e.preventDefault();if(!e.repeat)go(cur+a)}
+ else if(k=='Home'||k=='End'){e.preventDefault();go(k=='Home'?0:deck.n-1)}
+ else if(k=='b'||k=='B'||k=='.'){e.preventDefault();black($('black').hidden)}
+ else if(k=='m'||k=='M')menu(bar.hidden);
+ else if(k=='Escape')end();
+});
+
+/* ---------- オフライン ---------- */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='オフラインの準備ができました。次から通信なしでも起動できます。'}).catch(()=>{$('offline').textContent='オフラインの準備ができませんでした。通信を確認して、開き直してください。'});
+else $('offline').textContent='このブラウザでは、オフラインで起動できません。';
+navigator.storage?.persist?.().catch(()=>{});
+/* ---------- 起動 ---------- */
+setDeck(demoDeck);
+document.fonts?.ready.then(()=>{if(deck.demo&&!on)setDeck(demoDeck,cur)});
+(async()=>{const id=loadId;try{const s=await store('readonly',s=>s.get('last'));if(!s||id!==loadId)return;$('forget').hidden=false;
+ const d=await pdfDeck(s.data,s.name);if(id!==loadId||on)return d.close();setDeck(d,+(localStorage.getItem('pdf-slides-page')||0)||0)}catch{}})();
+}
+</script>
+</body>
+</html>
