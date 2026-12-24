@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>PDFスライド発表</title>
 <meta name="robots" content="noindex">
-<meta name="app-version" content="slides-6">
+<meta name="app-version" content="slides-7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon2-180.png">
 <link rel="icon" href="icon2-192.png">
@@ -70,6 +70,7 @@ h2{font-size:19px;font-weight:900;line-height:1.3;margin:0 0 12px}
 dl{margin:0}dl div{display:grid;grid-template-columns:9.5em 1fr;gap:12px;border-top:1px solid var(--line);padding:8px 0}
 dt{font-weight:700}dd{margin:0;color:var(--sub)}
 ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
+#updcheck{border:1px solid var(--line);border-radius:6px;padding:4px 14px;color:var(--ink)}
 #forget{border:1px solid var(--line);border-radius:6px;padding:6px 16px;margin-top:8px}
 </style>
 <section class="list" id="listhome"><h2>スライド一覧</h2><div id="grid"></div></section>
@@ -91,7 +92,7 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
  </ul>
  <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、最後のPDFをこのブラウザに保存します。書き込みは保存されません。</p>
  <button id="forget" hidden>保存したPDFを消す</button>
- <p id="ver" style="margin:14px 0 0;color:var(--sub);font-size:14px"></p></div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;color:var(--sub);font-size:14px"><span id="ver"></span><button id="updcheck">更新を確認</button><span id="updstate" role="status"></span></div></div>
 </div></section>
 </main>
 
@@ -411,6 +412,19 @@ async function checkNew(){
   if(v&&v!==VER){$('updtext').textContent='新しい版があります'+(Object.values(inks).some(a=>a.length)?'（更新すると書き込みは消えます）':'');$('upd').hidden=false}}catch{}
 }
 $('updgo').onclick=()=>location.reload();
+$('updcheck').onclick=async()=>{
+ const say=t=>$('updstate').textContent=t,b=$('updcheck');b.disabled=true;say('確認中…');
+ try{
+  const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw 0;
+  await reg.update();
+  const w=reg.installing||reg.waiting;let ok=true;
+  if(w){say('新しい版を取り込み中…');ok=await new Promise(done=>{const f=()=>{if(w.state=='activated')done(true);else if(w.state=='redundant')done(false)};w.addEventListener('statechange',f);f();setTimeout(()=>done(false),60000)})}
+  await checkNew();
+  if(!$('upd').hidden){say('新しい版があります');scrollTo(0,0)}
+  else say(ok?'最新です':'新しい版を準備中です。数分後にもう一度押してください');
+ }catch{say('確認できませんでした。通信を確認してください')}
+ b.disabled=false;
+};
 if('serviceWorker'in navigator){
  navigator.serviceWorker.addEventListener('controllerchange',checkNew);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNew();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}});
