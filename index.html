@@ -74,7 +74,7 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
   <div><dt>ポインタ</dt><dd>長押しして、そのまま動かす</dd></div>
   <div><dt>拡大</dt><dd>2本の指で広げる。1本の指で動かし、ダブルタップで戻す</dd></div>
   <div><dt>書き込み</dt><dd>Apple Pencilでそのまま書く。指で書くときはメニューの「ペン」</dd></div>
-  <div><dt>メニュー</dt><dd>画面の上端をタップ。「一覧」で好きなスライドへ飛べます</dd></div>
+  <div><dt>メニュー</dt><dd>画面の上のほう（上から約5分の1）をタップ。「一覧」で好きなスライドへ飛べます</dd></div>
   <div><dt>終わり方</dt><dd>最後のスライドで次へ進み、「終了」を押す</dd></div>
   <div><dt>リモコン・キー</dt><dd>矢印、PageUp / PageDown、スペース、Enter。Bで黒画面、Lで一覧</dd></div>
  </dl></div>
@@ -131,7 +131,7 @@ const standalone=navigator.standalone===true||matchMedia('(display-mode:standalo
 let deck,cur=0,on=false,full=new Map(),thumbs=new Map(),job=null,inks={},pen=false,lock=null,loadId=0;
 
 /* ---------- 練習用スライド ---------- */
-const demo=[['タップで、すぐ次へ','画面の右側をタップしてください'],['動きなしで切り替わります','左側をタップすると前に戻ります'],['長押しでポインタ','指を置いたまま動かすと赤い点が出ます'],['2本の指で拡大','広げると拡大し、ダブルタップで戻ります'],['上端をタップでメニュー','一覧、ペン、黒画面、終了はここから'],['準備ができたら、PDFを開く','さらに次へ進むと、終わりの画面が出ます']];
+const demo=[['タップで、すぐ次へ','画面の右側をタップしてください'],['動きなしで切り替わります','左側をタップすると前に戻ります'],['長押しでポインタ','指を置いたまま動かすと赤い点が出ます'],['2本の指で拡大','広げると拡大し、ダブルタップで戻ります'],['上のほうをタップでメニュー','一覧、ペン、黒画面、終了はここから'],['準備ができたら、PDFを開く','さらに次へ進むと、終わりの画面が出ます']];
 const demoDeck={name:'練習用スライド',n:demo.length,demo:true,size:async()=>[1600,900],
  render(i,c,v){const g=c.getContext('2d'),k=v?v.k:c.width/1600;g.setTransform(k,0,0,k,v?v.dx:0,v?v.dy:0);const dk=i%2;
   g.fillStyle=dk?'#e0002a':'#fff';g.fillRect(0,0,1600,900);g.fillStyle=dk?'#fff':'#111';
@@ -327,7 +327,8 @@ const add=e=>{const r=rect();if(r)for(const p of e.getCoalescedEvents?.().length
 /* ---------- タップ・長押し・スワイプ ---------- */
 let down=null,hold,pinch=null,penAt=0,tapAt=0;
 const aim=e=>{dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`};
-const topEdge=y=>y<Math.max(50,innerHeight*.08);
+const topEdge=y=>y<Math.max(50,innerHeight*.08);   // ペンで書けない範囲（せまいまま）
+const menuZone=y=>y<Math.max(90,innerHeight*.2);   // タップでメニューが出る範囲
 const dropStroke=()=>{if(stroke){inks[cur]=(inks[cur]||[]).filter(s=>s!==stroke);stroke=null;soon()}};
 const covered=()=>!$('black').hidden||!$('fin').hidden;
 show.addEventListener('pointerdown',e=>{
@@ -366,7 +367,7 @@ function up(e){
   const rest=e.pointerId===pinch.a.id?pinch.b:pinch.a;pinch=null;down={id:rest.id,x:rest.x,y:rest.y,lx:rest.x,ly:rest.y,mode:'done'};tapAt=0;return}
  if(!down||e.pointerId!==down.id)return;clearTimeout(hold);const d=down;down=null;stroke=null;dot.hidden=true;if(d.pen)penAt=e.timeStamp;
  if(e.type=='pointercancel'||d.mode!='tap'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>30)return;
- if(topEdge(d.y))return menu(bar.hidden);
+ if(menuZone(d.y))return menu(bar.hidden);
  if(!$('black').hidden)return black(false);
  if(!bar.hidden&&!pen)menu(false);
  if(zoom.s>1){if(e.timeStamp-tapAt<380){tapAt=0;zoomTo(1,0,0)}else tapAt=e.timeStamp;return}   // 拡大中のタップでは進まない
