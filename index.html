@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>PDFスライド発表</title>
 <meta name="robots" content="noindex">
+<meta name="app-version" content="slides-6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon2-180.png">
 <link rel="icon" href="icon2-192.png">
@@ -38,7 +39,12 @@ h1{font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.2;margin:0;flex:
 #preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #msg{margin-top:12px;padding:10px 14px;background:#fff;color:#a3001f;font-weight:700;border-radius:6px}
 </style>
+<style>
+#upd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;background:#fff;color:#111;border-bottom:1px solid #d9d9d9;padding:8px 16px;font-weight:700}
+#upd button{background:var(--red);color:#fff;border-radius:6px;padding:6px 20px;font-weight:700}
+</style>
 <main id="home">
+<div id="upd" role="status" hidden><span id="updtext"></span><button id="updgo">更新する</button></div>
 <section class="hall">
  <div class="top">
   <h1><span id="name">練習用スライド</span><span id="info">PDFを開く前に、操作を試せます</span></h1>
@@ -84,7 +90,8 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
   <li>会場でケーブルをつなぎ、リモコンで前後に動くか確かめます。</li>
  </ul>
  <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、最後のPDFをこのブラウザに保存します。書き込みは保存されません。</p>
- <button id="forget" hidden>保存したPDFを消す</button></div>
+ <button id="forget" hidden>保存したPDFを消す</button>
+ <p id="ver" style="margin:14px 0 0;color:var(--sub);font-size:14px"></p></div>
 </div></section>
 </main>
 
@@ -289,7 +296,7 @@ function start(){
 function end(){
  if(!on)return;list(false);fin(false);zoomTo(1,0,0);on=false;down=null;pinch=null;stroke=null;clearTimeout(hold);dot.hidden=true;show.hidden=true;home.inert=false;
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch{}
- lock?.release?.().catch(()=>{});lock=null;paint();mark();$('start').focus({preventScroll:true});
+ lock?.release?.().catch(()=>{});lock=null;paint();mark();if(!$('upd').hidden)checkNew();$('start').focus({preventScroll:true});
 }
 $('start').onclick=$('preview').onclick=start;$('end').onclick=end;
 let wasFs=false;const fs=()=>{const f=!!(document.fullscreenElement||document.webkitFullscreenElement);if(wasFs&&!f&&on)end();wasFs=f};
@@ -396,6 +403,19 @@ addEventListener('keydown',e=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='オフラインの準備ができました。次から通信なしでも起動できます。'}).catch(()=>{$('offline').textContent='オフラインの準備ができませんでした。通信を確認して、開き直してください。'});
 else $('offline').textContent='このブラウザでは、オフラインで起動できません。';
 navigator.storage?.persist?.().catch(()=>{});
+/* 更新：新しい版が端末に入ったら、ボタンを出す（発表中は最初の画面が隠れているので出ない） */
+const VER=document.querySelector('meta[name=app-version]').content;$('ver').textContent='版 '+VER.replace('slides-','');
+async function checkNew(){
+ if(!navigator.serviceWorker?.controller)return;
+ try{const v=(await(await fetch('index.html')).text()).match(/name="app-version" content="([^"]+)"/)?.[1];
+  if(v&&v!==VER){$('updtext').textContent='新しい版があります'+(Object.values(inks).some(a=>a.length)?'（更新すると書き込みは消えます）':'');$('upd').hidden=false}}catch{}
+}
+$('updgo').onclick=()=>location.reload();
+if('serviceWorker'in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',checkNew);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNew();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}});
+ checkNew();
+}
 /* ---------- 起動 ---------- */
 setDeck(demoDeck);
 document.fonts?.ready.then(()=>{if(deck.demo&&!on)setDeck(demoDeck,cur)});
