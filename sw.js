@@ -1,7 +1,7 @@
 // 更新するときは、下の V と index.html の app-version を同じ番号に上げる
 // FIXED は一度入れたら使い回すので、中身を変えるときはファイル名も変える
-const V='slides-7';
-const FIXED=['pdf.min.js','pdf.worker.min.js','fonts.json','icon2-180.png','icon2-192.png','icon2-512.png'];
+const V='slides-8';
+const FIXED=['pdf.min.js','pdf.worker.min.js','fonts.json','pdf-lib.min.js','icon2-180.png','icon2-192.png','icon2-512.png'];
 const get=async f=>{const r=await fetch(f+'?v='+V,{cache:'no-store'});if(!r.ok)throw Error(f+' '+r.status);return r};
 async function install(){
  const page=await get('index.html');
