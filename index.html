@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>PDFスライド発表</title>
 <meta name="robots" content="noindex">
-<meta name="app-version" content="slides-7">
+<meta name="app-version" content="slides-8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon2-180.png">
 <link rel="icon" href="icon2-192.png">
@@ -59,6 +59,11 @@ h1{font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.2;margin:0;flex:
 .list{padding:22px max(16px,4vw,env(safe-area-inset-right,0px)) 8px max(16px,4vw,env(safe-area-inset-left,0px))}
 .list>*,.help>*{max-width:1160px;margin-inline:auto}
 h2{font-size:19px;font-weight:900;line-height:1.3;margin:0 0 12px}
+#out{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:16px}
+#out button{border:1px solid var(--line);border-radius:6px;padding:6px 16px;font-weight:700}
+#out #saveit{background:var(--red);border-color:var(--red);color:#fff}
+#grid span{position:relative}
+.ik{position:absolute;inset:0;pointer-events:none}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
 #grid button{padding:0;text-align:left;font-size:14px;line-height:1.8}
 #grid span{display:block;aspect-ratio:var(--r,1.78);background:var(--line);outline:1px solid var(--line)}
@@ -73,14 +78,15 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 #updcheck{border:1px solid var(--line);border-radius:6px;padding:4px 14px;color:var(--ink)}
 #forget{border:1px solid var(--line);border-radius:6px;padding:6px 16px;margin-top:8px}
 </style>
-<section class="list" id="listhome"><h2>スライド一覧</h2><div id="grid"></div></section>
+<section class="list" id="listhome"><h2>スライド一覧</h2><div id="out" hidden><button id="make">書き込み入りPDFを作る</button><button id="saveit" hidden>保存・共有する</button><span id="outstate" role="status"></span></div><div id="grid"></div></section>
 <section class="help"><div class="cols">
  <div><h2>発表中の操作</h2><dl>
   <div><dt>次へ</dt><dd>画面の右側をタップ</dd></div>
   <div><dt>前へ</dt><dd>画面の左3分の1をタップ</dd></div>
   <div><dt>ポインタ</dt><dd>長押しして、そのまま動かす</dd></div>
   <div><dt>拡大</dt><dd>2本の指で広げる。1本の指で動かし、ダブルタップで戻す</dd></div>
-  <div><dt>書き込み</dt><dd>Apple Pencilでそのまま書く。指で書くときはメニューの「ペン」</dd></div>
+  <div><dt>書き込み</dt><dd>Apple Pencilでそのまま書く。メニューで蛍光ペン、色、太さ、消しゴム（なぞった線を1本ずつ消す）を選べます</dd></div>
+  <div><dt>白紙</dt><dd>メニューの「白紙を追加」で、今のスライドの次に1枚入ります</dd></div>
   <div><dt>メニュー</dt><dd>画面の上のほう（上から約5分の1）をタップ。「一覧」で好きなスライドへ飛べます</dd></div>
   <div><dt>終わり方</dt><dd>最後のスライドで次へ進み、「終了」を押す</dd></div>
   <div><dt>リモコン・キー</dt><dd>矢印、PageUp / PageDown、スペース、Enter。Bで黒画面、Lで一覧</dd></div>
@@ -90,8 +96,8 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
   <li id="offline">オフラインの準備をしています…</li>
   <li>会場でケーブルをつなぎ、リモコンで前後に動くか確かめます。</li>
  </ul>
- <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、最後のPDFをこのブラウザに保存します。書き込みは保存されません。</p>
- <button id="forget" hidden>保存したPDFを消す</button>
+ <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、最後のPDFと、PDFごとの書き込みをこのブラウザに保存します。同じPDFを開き直せば、書き込みも戻ります。</p>
+ <button id="forget" hidden>保存したPDFと書き込みを消す</button>
  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;color:var(--sub);font-size:14px"><span id="ver"></span><button id="updcheck">更新を確認</button><span id="updstate" role="status"></span></div></div>
 </div></section>
 </main>
@@ -102,6 +108,7 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 #slide canvas{position:absolute;inset:0;margin:auto;background:#fff}
 #ink{pointer-events:none;width:100%;height:100%}
 #dot{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#ff1238;box-shadow:0 0 0 2px #fff9,0 0 8px 3px #ff123888;pointer-events:none}
+#ring{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0009,inset 0 0 0 1.5px #0009;pointer-events:none}
 #black{position:absolute;inset:0;background:#000;pointer-events:none}
 #bar{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;background:#1b1b1bf2;color:#fff;padding:max(6px,env(safe-area-inset-top,0px)) 8px 6px;touch-action:manipulation}
 #bar button{padding:4px 13px;border-radius:6px;font-weight:700;white-space:nowrap}
@@ -117,16 +124,21 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 #over h2{margin:0;flex:1}
 #over header button{border:1px solid #777;border-radius:6px;padding:6px 18px;font-weight:700}
 #over #grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+#tools{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;border-top:1px solid #444;margin-top:4px;padding-top:4px}
+#colors,#widths{display:flex;margin-inline:6px}
+#colors button,#widths button{width:44px;padding:0;display:grid;place-items:center}
+#colors i{width:26px;height:26px;border-radius:50%;border:2px solid #fff}
+#widths i{border-radius:50%;background:currentColor}
 #num{padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <div id="show" tabindex="-1" aria-label="発表画面" hidden>
- <div id="slide"></div><canvas id="crisp" hidden></canvas><canvas id="ink"></canvas><div id="dot" hidden></div><div id="black" hidden></div>
+ <div id="slide"></div><canvas id="crisp" hidden></canvas><canvas id="ink"></canvas><div id="dot" hidden></div><div id="ring" hidden></div><div id="black" hidden></div>
  <div id="fin" hidden>発表は終わりです<div><button id="finback">最後のスライドに戻る</button><button id="finend">終了</button></div></div>
  <div id="bar" hidden>
   <button id="prev">前へ</button><span id="num"></span><button id="next">次へ</button>
-  <button id="jump">一覧</button><button id="ret" hidden></button><button id="unzoom" hidden>拡大を戻す</button>
-  <button id="pen" aria-pressed="false">ペン</button><button id="undo">一つ戻す</button><button id="clear">全部消す</button>
+  <button id="jump">一覧</button><button id="ret" hidden></button><button id="unzoom" hidden>拡大を戻す</button><button id="addblank">白紙を追加</button><button id="delblank" hidden>白紙を削除</button>
   <button id="dark" aria-pressed="false">黒画面</button><button id="end">終了</button><button id="hide">閉じる</button>
+  <div id="tools" role="group" aria-label="Apple Pencil"><button id="pen" aria-pressed="true">ペン</button><button id="marker" aria-pressed="false">蛍光ペン</button><button id="eraser" aria-pressed="false">消しゴム</button><span id="colors"></span><span id="widths"></span><button id="undo">一つ戻す</button><button id="clear">全部消す</button></div>
  </div>
  <div id="over" hidden><header><h2>スライド一覧</h2><button id="overx">閉じる</button></header></div>
 </div>
@@ -136,7 +148,7 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 {
 const $=i=>document.getElementById(i),home=$('home'),show=$('show'),slide=$('slide'),ink=$('ink'),dot=$('dot'),bar=$('bar');
 const standalone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
-let deck,cur=0,on=false,full=new Map(),thumbs=new Map(),job=null,inks={},pen=false,lock=null,loadId=0;
+let deck,cur=0,on=false,full=new Map(),thumbs=new Map(),job=null,inks={},past={},lock=null,loadId=0;
 
 /* ---------- 練習用スライド ---------- */
 const demo=[['タップで、すぐ次へ','画面の右側をタップしてください'],['動きなしで切り替わります','左側をタップすると前に戻ります'],['長押しでポインタ','指を置いたまま動かすと赤い点が出ます'],['2本の指で拡大','広げると拡大し、ダブルタップで戻ります'],['上のほうをタップでメニュー','一覧、ペン、黒画面、終了はここから'],['準備ができたら、PDFを開く','さらに次へ進むと、終わりの画面が出ます']];
@@ -161,12 +173,48 @@ if(PJ){PJ.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.js',location.hre
 async function pdfDeck(buf,name){
  if(!PJ)throw Error('lib');
  const pdf=await PJ.getDocument({data:new Uint8Array(buf),worker:worker||undefined,isEvalSupported:false,useWorkerFetch:false,CMapReaderFactory:Cmaps,StandardFontDataFactory:Fonts,cMapUrl:'x/',cMapPacked:true,standardFontDataUrl:'x/'}).promise;
- return{name,n:pdf.numPages,close(){pdf.loadingTask.destroy()},
+ return{name,pdf,n:pdf.numPages,close(){pdf.loadingTask.destroy()},
   async size(i){const v=(await pdf.getPage(i+1)).getViewport({scale:1});return[v.width,v.height]},
   render(i,c,view){let t,dead=false;return{cancel(){dead=true;t?.cancel()},promise:(async()=>{
    const p=await pdf.getPage(i+1);if(dead)throw Error('cancel');
    const v=p.getViewport({scale:1});t=p.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:p.getViewport(view?{scale:view.k,offsetX:view.dx,offsetY:view.dy}:{scale:c.width/v.width})});await t.promise})()}}};
 }
+
+/* ---------- ページの並び（PDFのページ {p} と白紙 {id,w,h}） ---------- */
+function wrap(base,saved){
+ const plain=Array.from({length:base.n},(_,p)=>({p}));let order=plain;
+ try{let k=0;const o=saved.order.map(e=>'p'in e?(e.p===k++?{p:e.p}:null):typeof e.id=='string'&&e.w>0&&e.h>0?{id:e.id,w:e.w,h:e.h}:null);if(k===base.n&&!o.includes(null))order=o}catch{}
+ return{base,order,name:base.name,demo:base.demo,get n(){return order.length},close(){base.close?.()},
+  async size(i){const o=order[i];return o.w?[o.w,o.h]:base.size(o.p)},
+  render(i,c,v){const o=order[i];if(!o.w)return base.render(o.p,c,v);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return{promise:Promise.resolve(),cancel(){}}}};
+}
+const pid=(i=cur)=>{const o=deck.order[i];return o.w?o.id:'p'+o.p};
+const label=i=>{const o=deck.order[i];return o.w?'白紙':`${o.p+1}`};
+const place=i=>deck.order[i].w?'白紙':`${label(i)}枚目`;
+function info(){const b=deck.n-deck.base.n;$('info').textContent=deck.demo?'PDFを開く前に、操作を試せます':`全${deck.base.n}枚`+(b?`（ほかに白紙${b}枚）`:'')}
+function buildGrid(){
+ $('grid').replaceChildren(...deck.order.map((_,i)=>{const b=document.createElement('button'),s=document.createElement('span'),c=thumbs.get(i);if(c){s.style.setProperty('--r',c.r);s.append(c)}
+  b.append(s,label(i));b.setAttribute('aria-label',`${place(i)}を選ぶ`);b.onclick=()=>pick(i);return b}));
+ allInk();mark();info();
+}
+function shift(k,d){   // k番目に1枚入れた(+1)・抜いた(-1)ぶん、描いてある絵の番号をずらす
+ for(const m of[full,thumbs]){const e=[...m];m.clear();for(const[j,c]of e){if(d<0&&j===k){if(c!==shown)drop(c)}else m.set(j>=k?j+d:j,c)}}
+}
+async function addBlank(){
+ const d=deck,from=cur,[w,h]=await d.size(from);if(d!==deck||cur!==from||!on)return;
+ job?.cancel();d.order.splice(from+1,0,{id:'b'+Date.now().toString(36),w,h});shift(from+1,1);buildGrid();
+ fin(false);menu(false);go(from+1);back=from;touch();
+}
+function delBlank(){
+ const k=cur;if(!deck.order[k].w)return;
+ job?.cancel();zoomTo(1,0,0);stroke=null;delete inks[pid()];delete past[pid()];deck.order.splice(k,1);shift(k,-1);cur=Math.max(0,k-1);
+ if(back!==null){if(back>k)back--;if(back===cur||back===k)back=null}
+ buildGrid();fin(false);menu(false);paint();pump();save();touch();
+}
+/* 一覧と最初の画面にも、書き込みを重ねて見せる */
+function inkOver(i,w,ratio){const a=inks[pid(i)];if(!a?.length)return null;const c=document.createElement('canvas');c.className='ik';c.width=w;c.height=Math.max(1,Math.round(w/ratio));strokes(c.getContext('2d'),a,{left:0,top:0,width:c.width,height:c.height},.6);return c}
+function thumbInk(i){const s=$('grid').children[i]?.firstChild,t=thumbs.get(i);if(!s)return;s.querySelector('.ik')?.remove();const c=t&&inkOver(i,t.width,t.r);if(c)s.append(c)}
+function allInk(){for(let i=0;i<deck.n;i++)thumbInk(i)}
 
 /* ---------- 描画の順番待ち：今のページ → 前後 → 一覧 ---------- */
 const box=()=>{const w=innerWidth,h=innerHeight;return[Math.max(w,1),Math.max(h,1)]};
@@ -192,7 +240,7 @@ async function pump(){
  job=null;
  if(ok){
   if(k=='f'){full.set(i,c);const keep=around();for(const[j,o]of full)if(!keep.includes(j)){full.delete(j);if(!o.isConnected)drop(o)}if(i===cur)paint()}
-  else{thumbs.set(i,c);const s=$('grid').children[i]?.firstChild;if(s){s.style.setProperty('--r',c.r);s.replaceChildren(c)}if(i===cur&&!full.has(i))paint()}
+  else{thumbs.set(i,c);const s=$('grid').children[i]?.firstChild;if(s){s.style.setProperty('--r',c.r);s.replaceChildren(c);thumbInk(i)}if(i===cur&&!full.has(i))paint()}
  }else drop(c);
  pump();
 }
@@ -203,9 +251,9 @@ function paint(){
  if(!c&&thumbs.has(cur)){const t=thumbs.get(cur);c=document.createElement('canvas');c.width=t.width;c.height=t.height;c.r=t.r;c.getContext('2d').drawImage(t,0,0)}
  if(c){const old=shown;
   if(on){fit(c,...box());slide.replaceChildren(c)}
-  else{c.style.width=c.style.height='';$('preview').replaceChildren(c)}
+  else{c.style.width=c.style.height='';$('preview').replaceChildren(...[c,inkOver(cur,Math.min(1400,Math.max(320,c.width)),c.r)].filter(Boolean))}
   shown=c;if(old&&old!==c&&![...full.values()].includes(old))drop(old)}
- $('num').textContent=`${cur+1} / ${deck.n}`;
+ $('num').textContent=`${label(cur)} / ${deck.base.n}`;$('delblank').hidden=!deck.order[cur].w;
  drawInk();
 }
 function mark(){[...$('grid').children].forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
@@ -213,7 +261,7 @@ function go(i){
  i=Math.max(0,Math.min(deck.n-1,i));
  if(!$('black').hidden)black(false);
  if(i===cur)return;
- zoomTo(1,0,0);stroke=null;cur=i;if(back===cur)back=null;paint();pump();if(!on)mark();save();
+ zoomTo(1,0,0);stroke=null;if(tool=='eraser')setTool(lastTool);cur=i;if(back===cur)back=null;paint();pump();if(!on)mark();save();
 }
 /* ---------- 次へ・前へ、終わりの画面、一覧 ---------- */
 let back=null;
@@ -225,7 +273,7 @@ function step(d){
 function fin(v){$('fin').hidden=!v}
 function list(v){
  const o=$('over');if(o.hidden===!v)return;
- if(v){fin(false);black(false);menu(false);o.append($('grid'));o.hidden=false;mark();$('grid').children[cur].scrollIntoView({block:'center'})}
+ if(v){fin(false);black(false);menu(false);o.append($('grid'));o.hidden=false;allInk();mark();$('grid').children[cur].scrollIntoView({block:'center'})}
  else{o.hidden=true;$('listhome').append($('grid'));show.focus({preventScroll:true})}
 }
 function pick(i){
@@ -255,49 +303,106 @@ async function crisp(){
   Object.assign(c.style,{left:L+'px',top:T+'px',width:w+'px',height:h+'px'});c.hidden=false;
  }catch{}finally{drop(o)}
 }
-function setDeck(d,at=0){
+function setDeck(d,at=0,saved=null){
+ flushInk();
  back=null;
  job?.cancel();deck?.close?.();for(const c of[...full.values(),...thumbs.values()])drop(c);
- full.clear();thumbs.clear();inks={};shown=null;slide.replaceChildren();$('preview').replaceChildren();
- deck=d;cur=Math.min(at,d.n-1);
- $('name').textContent=d.name;$('info').textContent=d.demo?'PDFを開く前に、操作を試せます':`全${d.n}枚`;
- $('grid').replaceChildren(...Array.from({length:d.n},(_,i)=>{const b=document.createElement('button');b.append(document.createElement('span'),`${i+1}`);b.setAttribute('aria-label',`${i+1}枚目を選ぶ`);b.onclick=()=>pick(i);return b}));
- mark();paint();pump();
+ full.clear();thumbs.clear();inks={};past={};shown=null;slide.replaceChildren();$('preview').replaceChildren();
+ deck=wrap(d,saved);deck.key=d.key;inks=readInk(saved);cur=Math.max(0,Math.min(at,deck.n-1));
+ $('name').textContent=d.name;buildGrid();made=null;showOut();
+ paint();pump();
 }
 
 /* ---------- 保存（この端末のブラウザ内だけ） ---------- */
 const store=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('pdf-slides',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const db=o.result,t=db.transaction('s',mode),r=f(t.objectStore('s'));t.oncomplete=()=>{db.close();ok(r?.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
 const save=()=>{if(!deck.demo)try{localStorage.setItem('pdf-slides-page',cur)}catch{}};
+/* 書き込み：PDFの中身から作った番号ごとに保存 */
+let dirty=false,inkT;
+async function keyOf(buf,name){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return name+'/'+buf.byteLength}}
+const loadInk=key=>store('readonly',s=>s.get('ink:'+key)).catch(()=>null);
+function readInk(v){
+ const out={};try{for(const[id,a]of Object.entries(v.inks))out[id]=a.filter(s=>/^#[0-9a-f]{6}$/.test(s.c)&&s.w in WIDTHS&&s.p.length).map(s=>Object.assign(s.p.map(([x,y])=>[+x,+y]),{m:!!s.m,c:s.c,w:+s.w}))}catch{}return out;
+}
+function touch(){dirty=true;made=null;showOut();clearTimeout(inkT);inkT=setTimeout(flushInk,500)}
+async function flushInk(){
+ clearTimeout(inkT);if(!dirty||!deck?.key)return;dirty=false;
+ const q=n=>Math.round(n*1e5)/1e5,v={order:deck.order.map(o=>({...o})),inks:{}};
+ for(const[id,a]of Object.entries(inks))if(a.length)v.inks[id]=a.map(s=>({m:s.m,c:s.c,w:s.w,p:s.map(([x,y])=>[q(x),q(y)])}));
+ const key='ink:'+deck.key;
+ try{await store('readwrite',s=>s.put(v,key))}catch{msg('書き込みをこの端末に保存できませんでした。残したいときは「書き込み入りPDFを作る」で書き出してください。')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushInk()});addEventListener('pagehide',flushInk);
+
+/* ---------- 書き込み入りPDFを作る ---------- */
+let made=null,making=false;
+const hasExtra=()=>deck.n>deck.base.n||Object.values(inks).some(a=>a.length);
+function showOut(){$('out').hidden=deck.demo||!hasExtra();if(making)return;$('make').hidden=!!made;$('saveit').hidden=!made;$('outstate').textContent=made?'できました':''}
+const lib=()=>window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='pdf-lib.min.js';t.onload=ok;t.onerror=()=>{t.remove();no(Error('lib'))};document.head.append(t)});
+async function buildPdf(d,all){
+ await lib();const L=PDFLib,doc=await L.PDFDocument.load(await d.base.pdf.getData(),{updateMetadata:false});
+ for(let i=0;i<d.order.length;i++){
+  const o=d.order[i],a=all[o.w?o.id:'p'+o.p]||[];let page,W,at;
+  if(o.w){page=doc.insertPage(i,[o.w,o.h]);W=o.w;at=(x,y)=>[x*o.w,o.h-y*o.h]}
+  else{if(!a.length)continue;page=doc.getPage(i);const v=(await d.base.pdf.getPage(o.p+1)).getViewport({scale:1});W=v.width;at=(x,y)=>v.convertToPdfPoint(x*v.width,y*v.height)}
+  if(!a.length)continue;
+  const ops=[L.pushGraphicsState(),L.setLineJoin(L.LineJoinStyle.Round)],[p0,p1]=[at(0,0),at(1,0)],k=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);
+  let gs={};for(const m of[true,false])if(a.some(s=>s.m===m))gs[m]=page.node.newExtGState('SlideInk',doc.context.register(doc.context.obj({Type:'ExtGState',CA:m?.38:1})));
+  for(const m of[true,false])for(const s of a){if(s.m!==m)continue;
+   const c=[1,3,5].map(j=>parseInt(s.c.slice(j,j+2),16)/255);
+   ops.push(L.setGraphicsState(gs[m]),L.setStrokingRgbColor(...c),L.setLineCap(m?L.LineCapStyle.Butt:L.LineCapStyle.Round),L.setLineWidth(k/THICK[+m][s.w]));
+   s.forEach(([x,y],j)=>{const q=at(x,y);if(j)ops.push(L.lineTo(...q));else ops.push(L.moveTo(...q),L.lineTo(q[0]+.01,q[1]))});ops.push(L.stroke())}
+  ops.push(L.popGraphicsState());page.pushOperators(...ops);
+ }
+ return doc.save();
+}
+$('make').onclick=async()=>{
+ const d=deck;making=true;$('make').disabled=true;$('outstate').textContent='PDFを作っています…';let err='';made=null;
+ const snap=Object.fromEntries(Object.entries(inks).map(([k,a])=>[k,[...a]]));
+ try{const b=await buildPdf({base:d.base,order:[...d.order]},snap);if(d===deck)made=new File([b],d.name.replace(/[\\/:*?"<>|]/g,'_')+'_書き込み.pdf',{type:'application/pdf'})}
+ catch(e){err=/encrypt/i.test(e?.message)?'このPDFは編集が保護されているため、書き出せません':e?.message=='lib'?'部品を読み込めませんでした。通信を確認して、もう一度押してください':'PDFを作れませんでした'}
+ making=false;$('make').disabled=false;showOut();if(err)$('outstate').textContent=err;
+};
+const cloud=self.claude?.use?self.claude.use('downloads').catch(()=>null):null;
+$('saveit').onclick=async()=>{
+ const f=made,say=t=>$('outstate').textContent=t;if(!f)return;
+ try{
+  if(cloud){const d=await cloud;if(!d)return say('この画面では保存できません。ホーム画面のアプリ版で試してください');await d.save({filename:f.name,data:f})}
+  else if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+  else{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+ }catch(e){if(e?.name!='AbortError'&&e?.code!='declined')say('保存できませんでした。もう一度押してください')}
+};
+function twice(b,ask,f){const t=b.textContent;let k;b.onclick=()=>{clearTimeout(k);if(b.dataset.ask){delete b.dataset.ask;b.textContent=t;f()}else{b.dataset.ask=1;b.textContent=ask;k=setTimeout(()=>{delete b.dataset.ask;b.textContent=t},3500)}}}
 function msg(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 async function openFile(f){
  if(!f)return;const id=++loadId;msg('');$('info').textContent='読み込み中…';
  try{
   const buf=await f.arrayBuffer(),copy=buf.slice(0),d=await pdfDeck(buf,f.name.replace(/\.pdf$/i,''));
+  d.key=await keyOf(copy,f.name);await flushInk();const ink=await loadInk(d.key);
   if(id!==loadId)return d.close();
-  setDeck(d);save();
+  setDeck(d,0,ink);save();
   try{await store('readwrite',s=>s.put({name:d.name,data:copy},'last'));$('forget').hidden=false}catch{msg('発表はできますが、この端末にPDFを保存できませんでした。ページを閉じたら開き直してください。')}
- }catch(e){if(id!==loadId)return;$('info').textContent=deck.demo?'PDFを開く前に、操作を試せます':`全${deck.n}枚`;
+ }catch(e){if(id!==loadId)return;info();
   msg(e?.name=='PasswordException'?'パスワード付きのPDFは開けません。パスワードを外して保存し直してください。':e?.message=='lib'?'読み込みに失敗しました。通信を確認して、ページを開き直してください。':'このファイルを開けませんでした。PDFか確認してください。')}
 }
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(!on)openFile(e.dataTransfer.files[0])});
-$('forget').onclick=async()=>{try{await store('readwrite',s=>s.delete('last'));localStorage.removeItem('pdf-slides-page');$('forget').hidden=true;loadId++;setDeck(demoDeck)}catch{msg('消せませんでした。もう一度お試しください。')}};
+twice($('forget'),'もう一度押すと、すべて消えます',async()=>{try{clearTimeout(inkT);dirty=false;await store('readwrite',s=>s.clear());localStorage.removeItem('pdf-slides-page');$('forget').hidden=true;loadId++;setDeck(demoDeck)}catch{msg('消せませんでした。もう一度お試しください。')}});
 
 /* ---------- 発表の開始と終了 ---------- */
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 function refit(){for(const[j,c]of full)if(c!==shown)drop(c);full.clear();job?.cancel();paint();pump()}
 function start(){
- on=true;show.hidden=false;home.inert=true;menu(false);setPen(false);black(false);fin(false);back=null;
+ on=true;show.hidden=false;home.inert=true;menu(false);if(tool=='eraser')setTool(lastTool);black(false);fin(false);back=null;
  if(!standalone)try{const r=show.requestFullscreen?show.requestFullscreen():show.webkitRequestFullscreen?.();r?.catch?.(()=>{})}catch{}
  paint();pump();show.focus({preventScroll:true});wake();
 }
 function end(){
- if(!on)return;list(false);fin(false);zoomTo(1,0,0);on=false;down=null;pinch=null;stroke=null;clearTimeout(hold);dot.hidden=true;show.hidden=true;home.inert=false;
+ if(!on)return;list(false);fin(false);zoomTo(1,0,0);on=false;down=null;pinch=null;stroke=null;clearTimeout(hold);dot.hidden=true;$('ring').hidden=true;show.hidden=true;home.inert=false;
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch{}
- lock?.release?.().catch(()=>{});lock=null;paint();mark();if(!$('upd').hidden)checkNew();$('start').focus({preventScroll:true});
+ lock?.release?.().catch(()=>{});lock=null;paint();allInk();mark();showOut();if(!$('upd').hidden)checkNew();$('start').focus({preventScroll:true});
 }
 $('start').onclick=$('preview').onclick=start;$('end').onclick=end;
 let wasFs=false;const fs=()=>{const f=!!(document.fullscreenElement||document.webkitFullscreenElement);if(wasFs&&!f&&on)end();wasFs=f};
@@ -306,38 +411,84 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)wake()
 let rt,lastBox=box().join();addEventListener('resize',()=>{if(on)paint();clearTimeout(rt);rt=setTimeout(()=>{const b=box().join();if(b!==lastBox){lastBox=b;zoomTo(1,0,0);refit()}},200)});
 
 /* ---------- メニュー ---------- */
-function menu(v){bar.hidden=!v;$('ret').hidden=back===null;if(back!==null)$('ret').textContent=`${back+1}枚目に戻る`}
-function setPen(v){pen=v;$('pen').setAttribute('aria-pressed',v)}
+function menu(v){bar.hidden=!v;$('ret').hidden=back===null;if(back!==null)$('ret').textContent=`${place(back)}に戻る`}
+/* Apple Pencilの道具。色と太さはペンと蛍光ペンで別々に覚える */
+const COLORS=[['赤','#e0002a'],['青','#0a5bd8'],['緑','#00875a'],['黒','#111111'],['黄','#ffc400']],WIDTHS=[['細い',7],['ふつう',12],['太い',19]];
+let tool='pen',lastTool='pen',opt={pen:{c:0,w:1},marker:{c:4,w:1}};
+try{const o=JSON.parse(localStorage.getItem('pdf-slides-pen'));for(const k in opt)if(COLORS[o[k].c]&&WIDTHS[o[k].w])opt[k]={c:o[k].c,w:o[k].w}}catch{}
+function setTool(t){
+ tool=t;if(t!='eraser')lastTool=t;for(const k of['pen','marker','eraser'])$(k).setAttribute('aria-pressed',k==t);
+ const o=opt[t];[['colors','c'],['widths','w']].forEach(([id,k])=>[...$(id).children].forEach((b,i)=>{b.disabled=!o;b.setAttribute('aria-pressed',!!o&&o[k]===i)}));
+}
+[['colors','c',COLORS],['widths','w',WIDTHS]].forEach(([id,k,list])=>list.forEach(([name,v],i)=>{
+ const b=document.createElement('button'),d=document.createElement('i');b.append(d);b.setAttribute('aria-label',name);
+ if(k=='c')d.style.background=v;else d.style.width=d.style.height=v+'px';
+ b.onclick=()=>{opt[tool][k]=i;setTool(tool);try{localStorage.setItem('pdf-slides-pen',JSON.stringify(opt))}catch{}};$(id).append(b)}));
+setTool('pen');$('tools').hidden=$('addblank').hidden=/iPhone/.test(navigator.userAgent);   // iPhoneはApple Pencilを使えない
 function black(v){$('black').hidden=!v;$('dark').setAttribute('aria-pressed',v)}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('jump').onclick=()=>list(true);$('overx').onclick=()=>list(false);$('unzoom').onclick=()=>zoomTo(1,0,0);
 $('ret').onclick=()=>{const b=back;fin(false);if(b!==null){const f=cur;go(b);back=f===b?null:f}menu(false)};
-$('finback').onclick=()=>{fin(false);show.focus({preventScroll:true})};$('finend').onclick=end;$('hide').onclick=()=>{setPen(false);menu(false)};
-$('pen').onclick=()=>setPen(!pen);$('dark').onclick=()=>black($('black').hidden);
-$('undo').onclick=()=>{inks[cur]?.pop();drawInk()};$('clear').onclick=()=>{delete inks[cur];drawInk()};
+$('finback').onclick=()=>{fin(false);show.focus({preventScroll:true})};$('finend').onclick=end;$('hide').onclick=()=>menu(false);
+for(const k of['pen','marker','eraser'])$(k).onclick=()=>setTool(k);$('dark').onclick=()=>black($('black').hidden);
+const keep=()=>(past[pid()]??=[]).push([...(inks[pid()]||[])]);   // 「一つ戻す」用に、変える前の線を覚える
+$('undo').onclick=()=>{const b=past[pid()]?.pop();if(b)inks[pid()]=b;drawInk();touch()};$('clear').onclick=()=>{keep();inks[pid()]=[];drawInk();touch()};
+$('addblank').onclick=addBlank;twice($('delblank'),'もう一度押すと削除',delBlank);
 bar.addEventListener('click',()=>show.focus({preventScroll:true}));
 
 /* ---------- 書き込み ---------- */
 let stroke=null;
 function rect(){const c=slide.firstChild;if(!c)return null;const r=c.getBoundingClientRect();return r.width?r:null}
+const THICK=[[520,320,180],[70,45,28]];   // 線の太さ＝スライドの幅÷この数（ペン、蛍光ペン）
+function strokes(g,list,r,min){
+ g.lineJoin='round';
+ for(const m of[true,false])for(const s of list){   // 蛍光ペンを下、ペンを上に
+  if(s.m!==m)continue;
+  g.strokeStyle=s.c;g.globalAlpha=m?.38:1;g.lineCap=m?'butt':'round';g.lineWidth=Math.max(min,r.width/THICK[+m][s.w]);
+  g.beginPath();s.forEach(([x,y],i)=>{x=r.left+x*r.width;y=r.top+y*r.height;i?g.lineTo(x,y):(g.moveTo(x,y),g.lineTo(x+.01,y))});g.stroke()}
+ g.globalAlpha=1;
+}
 function drawInk(){
- const has=!!inks[cur]?.length;$('undo').disabled=$('clear').disabled=!has;
+ const has=!!inks[pid()]?.length;$('undo').disabled=!past[pid()]?.length;$('clear').disabled=!has;
  if(!on||!has){if(ink.width>1)ink.width=ink.height=1;return}
  const[W,H]=box(),d=Math.min(devicePixelRatio||1,2),w=Math.round(W*d),h=Math.round(H*d);
  if(ink.width!==w||ink.height!==h){ink.width=w;ink.height=h}
  const g=ink.getContext('2d'),r=rect();g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);if(!r)return;
- g.strokeStyle='#e0002a';g.lineCap=g.lineJoin='round';g.lineWidth=Math.max(2,r.width/320);
- for(const s of inks[cur]){g.beginPath();s.forEach(([x,y],i)=>{x=r.left+x*r.width;y=r.top+y*r.height;i?g.lineTo(x,y):(g.moveTo(x,y),g.lineTo(x+.01,y))});g.stroke()}
+ strokes(g,inks[pid()],r,1.2);
 }
 let raf=0;const soon=()=>{raf||=requestAnimationFrame(()=>{raf=0;drawInk()})};
-const add=e=>{const r=rect();if(r)for(const p of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])stroke.push([(p.clientX-r.left)/r.width,(p.clientY-r.top)/r.height])};
+/* まとめて届いた細かい点のうち、まだ使っていない分だけを取り出す。
+   iPadでは書き始めの点がもう一度届くことがあり、そのまま使うと線が二重になる */
+let last=null;
+const far=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+function fresh(e){
+ let a=[e];
+ if(last&&e.type=='pointermove'){
+  const c=(e.getCoalescedEvents?.()||[]).filter(p=>p.timeStamp>last.timeStamp&&p.timeStamp<=e.timeStamp);
+  if(c.length>1&&far(last,c[0])<=far(last,e)+3&&far(c.at(-1),e)<3&&c.every((p,i)=>!i||p.timeStamp>=c[i-1].timeStamp))a=c;   // 飛んだり戻ったりしていたら使わない
+ }
+ last={timeStamp:e.timeStamp,clientX:e.clientX,clientY:e.clientY};return a;
+}
+const add=e=>{const r=rect();for(const p of fresh(e))if(r)stroke.push([(p.clientX-r.left)/r.width,(p.clientY-r.top)/r.height])};
 
+/* 消しゴム：なぞった線を1本ずつ消す */
+let rub=null;
+const toSeg=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+function erase(e){
+ const r=rect(),R=15;$('ring').style.transform=`translate(${e.clientX}px,${e.clientY}px)`;if(!r)return;
+ for(const p of fresh(e)){
+  const n=Math.max(1,Math.ceil(Math.hypot(p.clientX-rub.x,p.clientY-rub.y)/8));
+  for(let k=1;k<=n;k++){const x=rub.x+(p.clientX-rub.x)*k/n,y=rub.y+(p.clientY-rub.y)*k/n;
+   const left=(inks[pid()]||[]).filter(s=>!s.some(([u,v],i)=>{const[a,b]=s[i-1]||s[i];return toSeg(x,y,r.left+a*r.width,r.top+b*r.height,r.left+u*r.width,r.top+v*r.height)<R}));
+   if(left.length<(inks[pid()]?.length||0)){if(!rub.did){keep();rub.did=true}inks[pid()]=left;soon()}}
+  rub.x=p.clientX;rub.y=p.clientY}
+}
 /* ---------- タップ・長押し・スワイプ ---------- */
 let down=null,hold,pinch=null,penAt=0,tapAt=0;
 const aim=e=>{dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`};
 const topEdge=y=>y<Math.max(50,innerHeight*.08);   // ペンで書けない範囲（せまいまま）
 const menuZone=y=>y<Math.max(90,innerHeight*.2);   // タップでメニューが出る範囲
-const dropStroke=()=>{if(stroke){inks[cur]=(inks[cur]||[]).filter(s=>s!==stroke);stroke=null;soon()}};
+const dropStroke=()=>{if(stroke){inks[pid()]=(inks[pid()]||[]).filter(s=>s!==stroke);stroke=null;soon()}};
 const covered=()=>!$('black').hidden||!$('fin').hidden;
 show.addEventListener('pointerdown',e=>{
  if(e.target.closest('#bar,#over,#fin button')||e.button>0)return;
@@ -352,7 +503,9 @@ show.addEventListener('pointerdown',e=>{
   pinch={a,b,d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:{...zoom}};return;
  }
  down={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mode:'tap',pen:isPen};
- if((pen||isPen)&&!covered()&&!topEdge(e.clientY)){down.mode='ink';stroke=[];(inks[cur]??=[]).push(stroke);add(e);soon();return}
+ if(isPen&&!covered()&&!topEdge(e.clientY)){
+  if(tool=='eraser'){down.mode='rub';rub={x:e.clientX,y:e.clientY};$('ring').hidden=false;erase(e);return}
+  down.mode='ink';keep();stroke=Object.assign([],{m:tool=='marker',c:COLORS[opt[tool].c][1],w:opt[tool].w});(inks[pid()]??=[]).push(stroke);add(e);soon();return}
  aim(e);hold=setTimeout(()=>{if(down?.mode=='tap'&&!covered()){down.mode='laser';dot.hidden=false}},280);
 });
 show.addEventListener('pointermove',e=>{
@@ -364,6 +517,7 @@ show.addEventListener('pointermove',e=>{
  if(!down||e.pointerId!==down.id)return;
  const px=down.lx,py=down.ly;down.lx=e.clientX;down.ly=e.clientY;
  if(down.mode=='ink'){if(stroke){add(e);soon()}}
+ else if(down.mode=='rub')erase(e);
  else if(down.mode=='laser')aim(e);
  else if(down.mode=='pan')zoomTo(zoom.s,zoom.x+e.clientX-px,zoom.y+e.clientY-py);
  else if(down.mode=='tap'){aim(e);const dx=e.clientX-down.x,dy=e.clientY-down.y;
@@ -373,11 +527,11 @@ show.addEventListener('pointermove',e=>{
 function up(e){
  if(pinch&&(e.pointerId===pinch.a.id||e.pointerId===pinch.b.id)){   // 残った指では何もしない
   const rest=e.pointerId===pinch.a.id?pinch.b:pinch.a;pinch=null;down={id:rest.id,x:rest.x,y:rest.y,lx:rest.x,ly:rest.y,mode:'done'};tapAt=0;return}
- if(!down||e.pointerId!==down.id)return;clearTimeout(hold);const d=down;down=null;stroke=null;dot.hidden=true;if(d.pen)penAt=e.timeStamp;
+ if(!down||e.pointerId!==down.id)return;clearTimeout(hold);const d=down;down=null;stroke=null;dot.hidden=true;$('ring').hidden=true;if(d.pen)penAt=e.timeStamp;if(d.mode=='ink'||(d.mode=='rub'&&rub.did))touch();
  if(e.type=='pointercancel'||d.mode!='tap'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>30)return;
  if(menuZone(d.y))return menu(bar.hidden);
  if(!$('black').hidden)return black(false);
- if(!bar.hidden&&!pen)menu(false);
+ if(!bar.hidden)menu(false);
  if(zoom.s>1){if(e.timeStamp-tapAt<380){tapAt=0;zoomTo(1,0,0)}else tapAt=e.timeStamp;return}   // 拡大中のタップでは進まない
  const dir=d.x<innerWidth/3?-1:1;if(!$('fin').hidden&&dir>0)return;step(dir);
 }
@@ -385,7 +539,18 @@ show.addEventListener('pointerup',up);show.addEventListener('pointercancel',up);
 show.addEventListener('wheel',e=>{if(!e.ctrlKey||covered()||!$('over').hidden)return;e.preventDefault();const s=Math.max(1,Math.min(6,zoom.s*Math.exp(-e.deltaY/200)));zoomTo(s,e.clientX-(e.clientX-zoom.x)/zoom.s*s,e.clientY-(e.clientY-zoom.y)/zoom.s*s)},{passive:false});
 for(const t of['contextmenu','selectstart','gesturestart'])show.addEventListener(t,e=>e.preventDefault());
 show.addEventListener('touchend',e=>{if(e.cancelable&&!e.target.closest('#bar,#over,#fin button'))e.preventDefault()},{passive:false});   // 直後に出たボタンが押されるのを防ぐ
-show.addEventListener('touchmove',e=>{if(!e.target.closest('#over'))e.preventDefault()},{passive:false});
+show.addEventListener('touchmove',e=>{if(!e.target.closest('#bar,#over,#fin button'))e.preventDefault()},{passive:false});
+
+/* Apple Pencilでボタンを押す：触れている間に細かく動いても、離した場所が同じボタンなら押したことにする */
+let press=null,pressedAt=-1e4;
+show.addEventListener('pointerdown',e=>{const b=e.pointerType=='pen'&&e.target.closest('button');press=b?{b,id:e.pointerId,x:e.clientX,y:e.clientY}:null},true);
+show.addEventListener('pointerup',e=>{
+ const p=press;if(!p||e.pointerId!==p.id)return;press=null;
+ if(document.elementFromPoint(e.clientX,e.clientY)?.closest('button')!==p.b||p.b.closest('#over')&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)return;
+ pressedAt=e.timeStamp;p.b.click();
+},true);
+show.addEventListener('pointercancel',()=>{press=null},true);
+show.addEventListener('click',e=>{if(e.isTrusted&&e.detail&&e.timeStamp-pressedAt<500){e.stopPropagation();e.preventDefault()}},true);   // 同じ1回で2度押しにしない
 
 /* ---------- リモコン・キーボード ---------- */
 addEventListener('keydown',e=>{
@@ -409,9 +574,9 @@ const VER=document.querySelector('meta[name=app-version]').content;$('ver').text
 async function checkNew(){
  if(!navigator.serviceWorker?.controller)return;
  try{const v=(await(await fetch('index.html')).text()).match(/name="app-version" content="([^"]+)"/)?.[1];
-  if(v&&v!==VER){$('updtext').textContent='新しい版があります'+(Object.values(inks).some(a=>a.length)?'（更新すると書き込みは消えます）':'');$('upd').hidden=false}}catch{}
+  if(v&&v!==VER){$('updtext').textContent='新しい版があります';$('upd').hidden=false}}catch{}
 }
-$('updgo').onclick=()=>location.reload();
+$('updgo').onclick=async()=>{await flushInk();location.reload()};
 $('updcheck').onclick=async()=>{
  const say=t=>$('updstate').textContent=t,b=$('updcheck');b.disabled=true;say('確認中…');
  try{
@@ -432,9 +597,9 @@ if('serviceWorker'in navigator){
 }
 /* ---------- 起動 ---------- */
 setDeck(demoDeck);
-document.fonts?.ready.then(()=>{if(deck.demo&&!on)setDeck(demoDeck,cur)});
+document.fonts?.ready.then(()=>{if(deck.demo&&!on&&!hasExtra())setDeck(demoDeck,cur)});
 (async()=>{const id=loadId;try{const s=await store('readonly',s=>s.get('last'));if(!s||id!==loadId)return;$('forget').hidden=false;
- const d=await pdfDeck(s.data,s.name);if(id!==loadId||on)return d.close();setDeck(d,+(localStorage.getItem('pdf-slides-page')||0)||0)}catch{}})();
+ const key=await keyOf(s.data,s.name),d=await pdfDeck(s.data,s.name);d.key=key;const ink=await loadInk(key);if(id!==loadId||on)return d.close();setDeck(d,+(localStorage.getItem('pdf-slides-page')||0)||0,ink)}catch{}})();
 }
 </script>
 </body>
