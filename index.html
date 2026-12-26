@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>PDFスライド発表</title>
 <meta name="robots" content="noindex">
-<meta name="app-version" content="slides-8">
+<meta name="app-version" content="slides-9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon2-180.png">
 <link rel="icon" href="icon2-192.png">
@@ -48,9 +48,31 @@ h1{font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.2;margin:0;flex:
 <section class="hall">
  <div class="top">
   <h1><span id="name">練習用スライド</span><span id="info">PDFを開く前に、操作を試せます</span></h1>
+  <button class="btn" id="setopen" aria-expanded="false" aria-controls="setbox">設定</button>
   <button class="btn" id="open">PDFを開く</button>
   <button class="btn go" id="start">発表を始める</button>
   <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+ </div>
+<style>
+#setbox{background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 20px 16px;margin-bottom:18px}
+#setbox .row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#setbox b{flex:0 0 11em;font-weight:700}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{padding:4px 16px;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg button:focus-visible{outline-offset:-4px}
+.look{position:relative;width:64px;height:56px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+.look i{position:absolute;left:50%;top:50%}
+#setbox small{font-size:14px;color:var(--sub)}
+#setreset{margin-top:12px;border:1px solid var(--line);border-radius:6px;padding:4px 16px}
+</style>
+ <div id="setbox" hidden>
+  <div class="row"><b>ポインタの大きさ</b><span class="seg" data-set="dot"></span><span class="look"><i class="dot"></i></span></div>
+  <div class="row"><b>ポインタの色</b><span class="seg" data-set="hue"></span></div>
+  <div class="row"><b>消しゴムの大きさ</b><span class="seg" data-set="rub"></span><span class="look"><i class="ring"></i></span></div>
+  <div class="row"><b>メニューが出る範囲</b><span class="seg" data-set="zone"></span><small id="zonetext"></small></div>
+  <button id="setreset">最初の設定に戻す</button>
  </div>
  <button id="preview" aria-label="このスライドから発表を始める"></button>
  <div id="msg" role="alert" hidden></div>
@@ -78,6 +100,17 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 #updcheck{border:1px solid var(--line);border-radius:6px;padding:4px 14px;color:var(--ink)}
 #forget{border:1px solid var(--line);border-radius:6px;padding:6px 16px;margin-top:8px}
 </style>
+<style>
+#pdfs{display:flex;flex-wrap:wrap;gap:10px}
+.pdf{display:flex;max-width:100%;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.pdf .openit{padding:6px 8px 6px 18px;text-align:left;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf small{font-size:14px;font-weight:500;color:var(--sub);margin-left:8px}
+.pdf .rm{flex:none;padding:6px 16px 6px 10px;font-size:14px;color:var(--sub)}
+.pdf .rm[data-ask]{color:light-dark(#c00024,#ff7a90);font-weight:700}
+.pdf.now{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.pdf button:focus-visible{outline-offset:-4px;border-radius:24px}
+</style>
+<section class="list" id="saved" hidden><h2>保存したPDF</h2><div id="pdfs"></div></section>
 <section class="list" id="listhome"><h2>スライド一覧</h2><div id="out" hidden><button id="make">書き込み入りPDFを作る</button><button id="saveit" hidden>保存・共有する</button><span id="outstate" role="status"></span></div><div id="grid"></div></section>
 <section class="help"><div class="cols">
  <div><h2>発表中の操作</h2><dl>
@@ -87,7 +120,8 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
   <div><dt>拡大</dt><dd>2本の指で広げる。1本の指で動かし、ダブルタップで戻す</dd></div>
   <div><dt>書き込み</dt><dd>Apple Pencilでそのまま書く。メニューで蛍光ペン、色、太さ、消しゴム（なぞった線を1本ずつ消す）を選べます</dd></div>
   <div><dt>白紙</dt><dd>メニューの「白紙を追加」で、今のスライドの次に1枚入ります</dd></div>
-  <div><dt>メニュー</dt><dd>画面の上のほう（上から約5分の1）をタップ。「一覧」で好きなスライドへ飛べます</dd></div>
+  <div><dt>メニュー</dt><dd>画面の上のほうをタップ（範囲は「設定」で変えられます）。「一覧」で好きなスライドへ飛べます</dd></div>
+  <div><dt>経過時間</dt><dd>メニューの枚数の横に出ます。押すと0:00から数え直します</dd></div>
   <div><dt>終わり方</dt><dd>最後のスライドで次へ進み、「終了」を押す</dd></div>
   <div><dt>リモコン・キー</dt><dd>矢印、PageUp / PageDown、スペース、Enter。Bで黒画面、Lで一覧</dd></div>
  </dl></div>
@@ -96,8 +130,8 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
   <li id="offline">オフラインの準備をしています…</li>
   <li>会場でケーブルをつなぎ、リモコンで前後に動くか確かめます。</li>
  </ul>
- <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、最後のPDFと、PDFごとの書き込みをこのブラウザに保存します。同じPDFを開き直せば、書き込みも戻ります。</p>
- <button id="forget" hidden>保存したPDFと書き込みを消す</button>
+ <p style="margin:16px 0 0;color:var(--sub)">PDFはこの端末の中だけで処理し、外部に送りません。次に開いたとき続きから使えるよう、開いたPDFと書き込みを、このブラウザに保存します。</p>
+ <button id="forget" hidden>保存したPDFと書き込みを全部消す</button>
  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;color:var(--sub);font-size:14px"><span id="ver"></span><button id="updcheck">更新を確認</button><span id="updstate" role="status"></span></div></div>
 </div></section>
 </main>
@@ -107,10 +141,13 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 #slide,#ink{position:absolute;inset:0}
 #slide canvas{position:absolute;inset:0;margin:auto;background:#fff}
 #ink{pointer-events:none;width:100%;height:100%}
-#dot{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#ff1238;box-shadow:0 0 0 2px #fff9,0 0 8px 3px #ff123888;pointer-events:none}
-#ring{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0009,inset 0 0 0 1.5px #0009;pointer-events:none}
+.dot{position:absolute;margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;background:var(--dc);box-shadow:0 0 0 calc(var(--d)/6) #fff9,0 0 calc(var(--d)*.67) calc(var(--d)/4) var(--dg);pointer-events:none}
+#dot,#ring{left:0;top:0}
+.ring{position:absolute;margin:calc(var(--e)*-1) 0 0 calc(var(--e)*-1);width:calc(var(--e)*2);height:calc(var(--e)*2);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0009,inset 0 0 0 1.5px #0009;pointer-events:none}
 #black{position:absolute;inset:0;background:#000;pointer-events:none}
-#bar{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;background:#1b1b1bf2;color:#fff;padding:max(6px,env(safe-area-inset-top,0px)) 8px 6px;touch-action:manipulation}
+#bar{position:absolute;top:0;left:0;right:0;background:#1b1b1bf2;color:#fff;padding:max(6px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));touch-action:manipulation}
+.line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;max-width:960px;margin-inline:auto}
+.line>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 #bar button{padding:4px 13px;border-radius:6px;font-weight:700;white-space:nowrap}
 #bar [aria-pressed=true]{background:#fff;color:#111}
 #bar button:disabled{opacity:.4}
@@ -124,21 +161,26 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
 #over h2{margin:0;flex:1}
 #over header button{border:1px solid #777;border-radius:6px;padding:6px 18px;font-weight:700}
 #over #grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-#tools{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;border-top:1px solid #444;margin-top:4px;padding-top:4px}
+#tools{border-top:1px solid #444;margin-top:4px;padding-top:4px}
 #colors,#widths{display:flex;margin-inline:6px}
 #colors button,#widths button{width:44px;padding:0;display:grid;place-items:center}
 #colors i{width:26px;height:26px;border-radius:50%;border:2px solid #fff}
 #widths i{border-radius:50%;background:currentColor}
-#num{padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock{font-variant-numeric:tabular-nums;font-weight:500}
+#num{padding:0 14px 0 13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:900px){#bar button{padding-inline:10px}#colors,#widths{margin-inline:2px}#bar #colors button,#bar #widths button{width:38px;padding:0}}
+@media(max-width:850px){#bar button{padding-inline:7px;font-size:15px}#num{padding-inline:7px}.line{column-gap:4px}#bar #colors button,#bar #widths button{width:35px}}
+@media(max-width:600px){.line,.line>div{justify-content:center}}
 </style>
 <div id="show" tabindex="-1" aria-label="発表画面" hidden>
- <div id="slide"></div><canvas id="crisp" hidden></canvas><canvas id="ink"></canvas><div id="dot" hidden></div><div id="ring" hidden></div><div id="black" hidden></div>
+ <div id="slide"></div><canvas id="crisp" hidden></canvas><canvas id="ink"></canvas><div id="dot" class="dot" hidden></div><div id="ring" class="ring" hidden></div><div id="black" hidden></div>
  <div id="fin" hidden>発表は終わりです<div><button id="finback">最後のスライドに戻る</button><button id="finend">終了</button></div></div>
  <div id="bar" hidden>
-  <button id="prev">前へ</button><span id="num"></span><button id="next">次へ</button>
-  <button id="jump">一覧</button><button id="ret" hidden></button><button id="unzoom" hidden>拡大を戻す</button><button id="addblank">白紙を追加</button><button id="delblank" hidden>白紙を削除</button>
-  <button id="dark" aria-pressed="false">黒画面</button><button id="end">終了</button><button id="hide">閉じる</button>
-  <div id="tools" role="group" aria-label="Apple Pencil"><button id="pen" aria-pressed="true">ペン</button><button id="marker" aria-pressed="false">蛍光ペン</button><button id="eraser" aria-pressed="false">消しゴム</button><span id="colors"></span><span id="widths"></span><button id="undo">一つ戻す</button><button id="clear">全部消す</button></div>
+  <div class="line"><div><span id="num"></span><button id="clock" aria-label="経過時間。押すと0:00から数え直す">0:00</button><button id="jump">一覧</button><button id="ret" hidden></button><button id="addblank">白紙を追加</button><button id="delblank" hidden>白紙を削除</button></div>
+   <div><button id="unzoom" hidden>拡大を戻す</button><button id="dark" aria-pressed="false">黒画面</button><button id="end">終了</button><button id="hide">閉じる</button></div></div>
+  <div class="line" id="tools" role="group" aria-label="Apple Pencil"><div><button id="pen" aria-pressed="true">ペン</button><button id="marker" aria-pressed="false">蛍光ペン</button><button id="eraser" aria-pressed="false">消しゴム</button></div>
+   <div><span id="colors"></span><span id="widths"></span></div>
+   <div><button id="undo">一つ戻す</button><button id="clear">全部消す</button></div></div>
  </div>
  <div id="over" hidden><header><h2>スライド一覧</h2><button id="overx">閉じる</button></header></div>
 </div>
@@ -316,7 +358,37 @@ function setDeck(d,at=0,saved=null){
 /* ---------- 保存（この端末のブラウザ内だけ） ---------- */
 const store=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('pdf-slides',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const db=o.result,t=db.transaction('s',mode),r=f(t.objectStore('s'));t.oncomplete=()=>{db.close();ok(r?.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
-const save=()=>{if(!deck.demo)try{localStorage.setItem('pdf-slides-page',cur)}catch{}};
+/* 'list'＝一覧（key,name,n,at）、'pdf:'+key＝中身、'ink:'+key＝書き込み。開いているPDFとページは localStorage */
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const save=()=>{if(deck.key){mem('pdf-slides-pages',{...mem('pdf-slides-pages'),[deck.key]:cur});mem('pdf-slides-now',deck.key)}};
+const editList=(s,f)=>{const q=s.get('list');q.onsuccess=()=>s.put(f(q.result||[]),'list');return q};
+const keepPdf=(key,name,n,data)=>store('readwrite',s=>{s.put({name,data},'pdf:'+key);return editList(s,l=>{const o=l.find(e=>e.key===key);if(o){o.name=name;return l}return[{key,name,n,at:Date.now()},...l]})});
+async function showSaved(){
+ const l=await store('readonly',s=>s.get('list')).catch(()=>null)||[];
+ $('saved').hidden=$('forget').hidden=!l.length;
+ $('pdfs').replaceChildren(...l.map(e=>{
+  const w=document.createElement('div'),a=document.createElement('button'),m=document.createElement('small'),x=document.createElement('button'),d=new Date(e.at);
+  w.className='pdf'+(e.key===deck.key?' now':'');a.className='openit';x.className='rm';m.textContent=`${e.n}枚・${d.getMonth()+1}/${d.getDate()}`;a.append(e.name,m);if(e.key===deck.key)a.setAttribute('aria-current','true');
+  a.onclick=()=>openSaved(e.key);x.textContent='消す';x.setAttribute('aria-label',`${e.name}を消す`);twice(x,'書き込みごと消す',()=>removePdf(e.key));w.append(a,x);return w}));
+}
+async function openSaved(key){
+ if(key===deck.key)return scrollTo(0,0);
+ const id=++loadId;msg('');$('info').textContent='読み込み中…';
+ try{
+  await flushInk();const v=await store('readonly',s=>s.get('pdf:'+key));if(!v)throw Error('none');
+  const d=await pdfDeck(v.data,v.name),ink=await loadInk(key);if(id!==loadId||on)return d.close();
+  d.key=key;setDeck(d,+mem('pdf-slides-pages')?.[key]||0,ink);save();showSaved();scrollTo(0,0);
+ }catch{if(id===loadId){info();msg('このPDFを開けませんでした。もう一度「PDFを開く」から選んでください。')}}
+}
+async function removePdf(key){
+ try{
+  if(deck.key===key){clearTimeout(inkT);dirty=false;loadId++}
+  await store('readwrite',s=>{s.delete('pdf:'+key);s.delete('ink:'+key);return editList(s,l=>l.filter(e=>e.key!==key))});
+  const g=mem('pdf-slides-pages')||{};delete g[key];mem('pdf-slides-pages',g);
+  if(deck.key===key){mem('pdf-slides-now',null);setDeck(demoDeck)}
+  showSaved();
+ }catch{msg('消せませんでした。もう一度お試しください。')}
+}
 /* 書き込み：PDFの中身から作った番号ごとに保存 */
 let dirty=false,inkT;
 async function keyOf(buf,name){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return name+'/'+buf.byteLength}}
@@ -380,8 +452,9 @@ async function openFile(f){
   const buf=await f.arrayBuffer(),copy=buf.slice(0),d=await pdfDeck(buf,f.name.replace(/\.pdf$/i,''));
   d.key=await keyOf(copy,f.name);await flushInk();const ink=await loadInk(d.key);
   if(id!==loadId)return d.close();
-  setDeck(d,0,ink);save();
-  try{await store('readwrite',s=>s.put({name:d.name,data:copy},'last'));$('forget').hidden=false}catch{msg('発表はできますが、この端末にPDFを保存できませんでした。ページを閉じたら開き直してください。')}
+  setDeck(d,+mem('pdf-slides-pages')?.[d.key]||0,ink);save();
+  try{await keepPdf(d.key,d.name,d.n,copy)}catch{msg('発表はできますが、この端末にPDFを保存できませんでした。使わない「保存したPDF」を消すと、入ることがあります。')}
+  showSaved();
  }catch(e){if(id!==loadId)return;info();
   msg(e?.name=='PasswordException'?'パスワード付きのPDFは開けません。パスワードを外して保存し直してください。':e?.message=='lib'?'読み込みに失敗しました。通信を確認して、ページを開き直してください。':'このファイルを開けませんでした。PDFか確認してください。')}
 }
@@ -389,18 +462,24 @@ $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(!on)openFile(e.dataTransfer.files[0])});
-twice($('forget'),'もう一度押すと、すべて消えます',async()=>{try{clearTimeout(inkT);dirty=false;await store('readwrite',s=>s.clear());localStorage.removeItem('pdf-slides-page');$('forget').hidden=true;loadId++;setDeck(demoDeck)}catch{msg('消せませんでした。もう一度お試しください。')}});
+twice($('forget'),'もう一度押すと、すべて消えます',async()=>{try{clearTimeout(inkT);dirty=false;await store('readwrite',s=>s.clear());mem('pdf-slides-pages',{});mem('pdf-slides-now',null);loadId++;setDeck(demoDeck);showSaved()}catch{msg('消せませんでした。もう一度お試しください。')}});
 
 /* ---------- 発表の開始と終了 ---------- */
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 function refit(){for(const[j,c]of full)if(c!==shown)drop(c);full.clear();job?.cancel();paint();pump()}
+/* 経過時間：「発表を始める」から数える。終了して5分以内に同じPDFを始め直したら、続きから */
+let t0=0,tEnd=0,tDeck=null;
+function tick(){if(bar.hidden)return;const t=Math.max(0,Math.floor((Date.now()-t0)/1000)),h=Math.floor(t/3600),two=n=>String(n).padStart(2,'0');$('clock').textContent=(h?h+':'+two(Math.floor(t/60)%60):Math.floor(t/60))+':'+two(t%60)}
+$('clock').onclick=()=>{t0=Date.now();tick()};   // 押すと0:00から
+setInterval(tick,500);
 function start(){
+ if(tDeck!==deck||Date.now()-tEnd>3e5)t0=Date.now();tDeck=deck;
  on=true;show.hidden=false;home.inert=true;menu(false);if(tool=='eraser')setTool(lastTool);black(false);fin(false);back=null;
  if(!standalone)try{const r=show.requestFullscreen?show.requestFullscreen():show.webkitRequestFullscreen?.();r?.catch?.(()=>{})}catch{}
  paint();pump();show.focus({preventScroll:true});wake();
 }
 function end(){
- if(!on)return;list(false);fin(false);zoomTo(1,0,0);on=false;down=null;pinch=null;stroke=null;clearTimeout(hold);dot.hidden=true;$('ring').hidden=true;show.hidden=true;home.inert=false;
+ if(!on)return;tEnd=Date.now();list(false);fin(false);zoomTo(1,0,0);on=false;down=null;pinch=null;stroke=null;clearTimeout(hold);dot.hidden=true;$('ring').hidden=true;show.hidden=true;home.inert=false;
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch{}
  lock?.release?.().catch(()=>{});lock=null;paint();allInk();mark();showOut();if(!$('upd').hidden)checkNew();$('start').focus({preventScroll:true});
 }
@@ -410,8 +489,25 @@ document.addEventListener('fullscreenchange',fs);document.addEventListener('webk
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)wake()});
 let rt,lastBox=box().join();addEventListener('resize',()=>{if(on)paint();clearTimeout(rt);rt=setTimeout(()=>{const b=box().join();if(b!==lastBox){lastBox=b;zoomTo(1,0,0);refit()}},200)});
 
+/* ---------- 設定（この端末に保存） ---------- */
+const SETS={dot:[['小',8],['ふつう',12],['大',18],['特大',28]],hue:[['赤','#ff1238'],['緑','#00b84a'],['青','#1677ff']],rub:[['小',9],['ふつう',15],['大',25]],zone:[['せまい',.12],['ふつう',.2],['広い',.3]]};
+const BASE={dot:1,hue:0,rub:1,zone:1};let sets={...BASE};
+try{const o=JSON.parse(localStorage.getItem('pdf-slides-set'));for(const k in SETS)if(SETS[k][o[k]])sets[k]=o[k]}catch{}
+const val=k=>SETS[k][sets[k]][1];
+function useSets(){
+ const st=document.documentElement.style;st.setProperty('--d',val('dot')+'px');st.setProperty('--dc',val('hue'));st.setProperty('--dg',val('hue')+'88');st.setProperty('--e',val('rub')+'px');
+ $('zonetext').textContent=`指でタップしたとき、上から約${Math.round(val('zone')*100)}%`;
+ for(const g of document.querySelectorAll('.seg'))[...g.children].forEach((b,i)=>b.setAttribute('aria-pressed',sets[g.dataset.set]===i));
+}
+function putSets(){useSets();try{localStorage.setItem('pdf-slides-set',JSON.stringify(sets))}catch{}}
+for(const g of document.querySelectorAll('.seg')){const k=g.dataset.set;g.setAttribute('role','group');g.setAttribute('aria-label',g.previousElementSibling.textContent);
+ SETS[k].forEach(([t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{sets[k]=i;putSets()};g.append(b)})}
+$('setreset').onclick=()=>{sets={...BASE};putSets()};
+$('setopen').onclick=()=>{const v=$('setbox').hidden;$('setbox').hidden=!v;$('setopen').setAttribute('aria-expanded',v);$('setopen').textContent=v?'設定を閉じる':'設定'};
+useSets();
+
 /* ---------- メニュー ---------- */
-function menu(v){bar.hidden=!v;$('ret').hidden=back===null;if(back!==null)$('ret').textContent=`${place(back)}に戻る`}
+function menu(v){bar.hidden=!v;if(v)tick();$('ret').hidden=back===null;if(back!==null)$('ret').textContent=`${place(back)}に戻る`}
 /* Apple Pencilの道具。色と太さはペンと蛍光ペンで別々に覚える */
 const COLORS=[['赤','#e0002a'],['青','#0a5bd8'],['緑','#00875a'],['黒','#111111'],['黄','#ffc400']],WIDTHS=[['細い',7],['ふつう',12],['太い',19]];
 let tool='pen',lastTool='pen',opt={pen:{c:0,w:1},marker:{c:4,w:1}};
@@ -426,7 +522,6 @@ function setTool(t){
  b.onclick=()=>{opt[tool][k]=i;setTool(tool);try{localStorage.setItem('pdf-slides-pen',JSON.stringify(opt))}catch{}};$(id).append(b)}));
 setTool('pen');$('tools').hidden=$('addblank').hidden=/iPhone/.test(navigator.userAgent);   // iPhoneはApple Pencilを使えない
 function black(v){$('black').hidden=!v;$('dark').setAttribute('aria-pressed',v)}
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('jump').onclick=()=>list(true);$('overx').onclick=()=>list(false);$('unzoom').onclick=()=>zoomTo(1,0,0);
 $('ret').onclick=()=>{const b=back;fin(false);if(b!==null){const f=cur;go(b);back=f===b?null:f}menu(false)};
 $('finback').onclick=()=>{fin(false);show.focus({preventScroll:true})};$('finend').onclick=end;$('hide').onclick=()=>menu(false);
@@ -475,7 +570,7 @@ const add=e=>{const r=rect();for(const p of fresh(e))if(r)stroke.push([(p.client
 let rub=null;
 const toSeg=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
 function erase(e){
- const r=rect(),R=15;$('ring').style.transform=`translate(${e.clientX}px,${e.clientY}px)`;if(!r)return;
+ const r=rect(),R=val('rub');$('ring').style.transform=`translate(${e.clientX}px,${e.clientY}px)`;if(!r)return;
  for(const p of fresh(e)){
   const n=Math.max(1,Math.ceil(Math.hypot(p.clientX-rub.x,p.clientY-rub.y)/8));
   for(let k=1;k<=n;k++){const x=rub.x+(p.clientX-rub.x)*k/n,y=rub.y+(p.clientY-rub.y)*k/n;
@@ -487,7 +582,7 @@ function erase(e){
 let down=null,hold,pinch=null,penAt=0,tapAt=0;
 const aim=e=>{dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`};
 const topEdge=y=>y<Math.max(50,innerHeight*.08);   // ペンで書けない範囲（せまいまま）
-const menuZone=y=>y<Math.max(90,innerHeight*.2);   // タップでメニューが出る範囲
+const menuZone=y=>y<Math.max(val('zone')*450,innerHeight*val('zone'));   // タップでメニューが出る範囲
 const dropStroke=()=>{if(stroke){inks[pid()]=(inks[pid()]||[]).filter(s=>s!==stroke);stroke=null;soon()}};
 const covered=()=>!$('black').hidden||!$('fin').hidden;
 show.addEventListener('pointerdown',e=>{
@@ -598,8 +693,15 @@ if('serviceWorker'in navigator){
 /* ---------- 起動 ---------- */
 setDeck(demoDeck);
 document.fonts?.ready.then(()=>{if(deck.demo&&!on&&!hasExtra())setDeck(demoDeck,cur)});
-(async()=>{const id=loadId;try{const s=await store('readonly',s=>s.get('last'));if(!s||id!==loadId)return;$('forget').hidden=false;
- const key=await keyOf(s.data,s.name),d=await pdfDeck(s.data,s.name);d.key=key;const ink=await loadInk(key);if(id!==loadId||on)return d.close();setDeck(d,+(localStorage.getItem('pdf-slides-page')||0)||0,ink)}catch{}})();
+(async()=>{
+ const id=loadId;
+ try{   // 1つだけ保存していた前の版から引き継ぐ
+  const v=await store('readonly',s=>s.get('last'));
+  if(v){const key=await keyOf(v.data,v.name),t=await pdfDeck(v.data.slice(0),v.name),n=t.n;t.close();await keepPdf(key,v.name,n,v.data);
+   mem('pdf-slides-pages',{...mem('pdf-slides-pages'),[key]:+mem('pdf-slides-page')||0});mem('pdf-slides-now',key);await store('readwrite',s=>s.delete('last'))}
+ }catch{}
+ await showSaved();const key=mem('pdf-slides-now');if(key&&id===loadId&&!on)await openSaved(key);
+})();
 }
 </script>
 </body>
