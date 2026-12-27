@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>PDFスライド発表</title>
 <meta name="robots" content="noindex">
-<meta name="app-version" content="slides-9">
+<meta name="app-version" content="slides-10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon2-180.png">
 <link rel="icon" href="icon2-192.png">
@@ -116,7 +116,7 @@ ul{margin:0;padding-left:1.2em}li{margin-bottom:8px}
  <div><h2>発表中の操作</h2><dl>
   <div><dt>次へ</dt><dd>画面の右側をタップ</dd></div>
   <div><dt>前へ</dt><dd>画面の左3分の1をタップ</dd></div>
-  <div><dt>ポインタ</dt><dd>長押しして、そのまま動かす</dd></div>
+  <div><dt>ポインタ</dt><dd>画面に触れたまま指を動かす。動かさずに長押ししても出ます。ポインタが出たら、離してもページは進みません</dd></div>
   <div><dt>拡大</dt><dd>2本の指で広げる。1本の指で動かし、ダブルタップで戻す</dd></div>
   <div><dt>書き込み</dt><dd>Apple Pencilでそのまま書く。メニューで蛍光ペン、色、太さ、消しゴム（なぞった線を1本ずつ消す）を選べます</dd></div>
   <div><dt>白紙</dt><dd>メニューの「白紙を追加」で、今のスライドの次に1枚入ります</dd></div>
@@ -193,7 +193,7 @@ const standalone=navigator.standalone===true||matchMedia('(display-mode:standalo
 let deck,cur=0,on=false,full=new Map(),thumbs=new Map(),job=null,inks={},past={},lock=null,loadId=0;
 
 /* ---------- 練習用スライド ---------- */
-const demo=[['タップで、すぐ次へ','画面の右側をタップしてください'],['動きなしで切り替わります','左側をタップすると前に戻ります'],['長押しでポインタ','指を置いたまま動かすと赤い点が出ます'],['2本の指で拡大','広げると拡大し、ダブルタップで戻ります'],['上のほうをタップでメニュー','一覧、ペン、黒画面、終了はここから'],['準備ができたら、PDFを開く','さらに次へ進むと、終わりの画面が出ます']];
+const demo=[['タップで、すぐ次へ','画面の右側をタップしてください'],['動きなしで切り替わります','左側をタップすると前に戻ります'],['指を動かすとポインタ','画面に触れたまま動かすと、点が出ます'],['2本の指で拡大','広げると拡大し、ダブルタップで戻ります'],['上のほうをタップでメニュー','一覧、ペン、黒画面、終了はここから'],['準備ができたら、PDFを開く','さらに次へ進むと、終わりの画面が出ます']];
 const demoDeck={name:'練習用スライド',n:demo.length,demo:true,size:async()=>[1600,900],
  render(i,c,v){const g=c.getContext('2d'),k=v?v.k:c.width/1600;g.setTransform(k,0,0,k,v?v.dx:0,v?v.dy:0);const dk=i%2;
   g.fillStyle=dk?'#e0002a':'#fff';g.fillRect(0,0,1600,900);g.fillStyle=dk?'#fff':'#111';
@@ -578,7 +578,8 @@ function erase(e){
    if(left.length<(inks[pid()]?.length||0)){if(!rub.did){keep();rub.did=true}inks[pid()]=left;soon()}}
   rub.x=p.clientX;rub.y=p.clientY}
 }
-/* ---------- タップ・長押し・スワイプ ---------- */
+/* ---------- 指の操作 ----------
+   動かしたらポインタ、動かさずに離したらページ送り。長押し（0.6秒）でもポインタ。ポインタが出たら、離しても進まない */
 let down=null,hold,pinch=null,penAt=0,tapAt=0;
 const aim=e=>{dot.style.transform=`translate(${e.clientX}px,${e.clientY}px)`};
 const topEdge=y=>y<Math.max(50,innerHeight*.08);   // ペンで書けない範囲（せまいまま）
@@ -592,16 +593,16 @@ show.addEventListener('pointerdown',e=>{
  else if(down?.pen||e.timeStamp-penAt<400)return;
  try{show.setPointerCapture(e.pointerId)}catch{}
  if(down){
-  if(pinch||down.mode=='laser'||down.mode=='done'||e.pointerType!='touch'||covered())return;
-  clearTimeout(hold);dropStroke();down.mode='pinch';
+  if(pinch||(down.mode=='laser'&&e.timeStamp-down.t>400)||down.mode=='done'||e.pointerType!='touch'||covered())return;
+  clearTimeout(hold);dropStroke();dot.hidden=true;down.mode='pinch';
   const a={id:down.id,x:down.lx,y:down.ly},b={id:e.pointerId,x:e.clientX,y:e.clientY};
   pinch={a,b,d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,z:{...zoom}};return;
  }
- down={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mode:'tap',pen:isPen};
+ down={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mode:'tap',pen:isPen,t:e.timeStamp};
  if(isPen&&!covered()&&!topEdge(e.clientY)){
   if(tool=='eraser'){down.mode='rub';rub={x:e.clientX,y:e.clientY};$('ring').hidden=false;erase(e);return}
   down.mode='ink';keep();stroke=Object.assign([],{m:tool=='marker',c:COLORS[opt[tool].c][1],w:opt[tool].w});(inks[pid()]??=[]).push(stroke);add(e);soon();return}
- aim(e);hold=setTimeout(()=>{if(down?.mode=='tap'&&!covered()){down.mode='laser';dot.hidden=false}},280);
+ aim(e);hold=setTimeout(()=>{if(down?.mode=='tap'&&!covered()){down.mode='laser';dot.hidden=false}},600);
 });
 show.addEventListener('pointermove',e=>{
  if(pinch){
@@ -617,13 +618,14 @@ show.addEventListener('pointermove',e=>{
  else if(down.mode=='pan')zoomTo(zoom.s,zoom.x+e.clientX-px,zoom.y+e.clientY-py);
  else if(down.mode=='tap'){aim(e);const dx=e.clientX-down.x,dy=e.clientY-down.y;
   if(zoom.s>1){if(Math.hypot(dx,dy)>10){clearTimeout(hold);down.mode='pan'}}
-  else if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){clearTimeout(hold);down.mode='done';step(dx<0?1:-1)}}
+  else if(Math.hypot(dx,dy)>12&&!down.pen&&!covered()){clearTimeout(hold);down.mode='laser';dot.hidden=false}}
 });
 function up(e){
  if(pinch&&(e.pointerId===pinch.a.id||e.pointerId===pinch.b.id)){   // 残った指では何もしない
   const rest=e.pointerId===pinch.a.id?pinch.b:pinch.a;pinch=null;down={id:rest.id,x:rest.x,y:rest.y,lx:rest.x,ly:rest.y,mode:'done'};tapAt=0;return}
  if(!down||e.pointerId!==down.id)return;clearTimeout(hold);const d=down;down=null;stroke=null;dot.hidden=true;$('ring').hidden=true;if(d.pen)penAt=e.timeStamp;if(d.mode=='ink'||(d.mode=='rub'&&rub.did))touch();
- if(e.type=='pointercancel'||d.mode!='tap'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>30)return;
+ const slip=d.mode=='laser'&&e.timeStamp-d.t<180;   // すばやいタップで指が少しすべっただけなら、タップとみなす
+ if(e.type=='pointercancel'||(d.mode!='tap'&&!slip)||Math.hypot(e.clientX-d.x,e.clientY-d.y)>30)return;
  if(menuZone(d.y))return menu(bar.hidden);
  if(!$('black').hidden)return black(false);
  if(!bar.hidden)menu(false);
